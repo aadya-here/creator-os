@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { LangToggle, Logo } from "../landing/nav";
 import { useLang } from "../landing/providers";
 import { authCopy } from "./copy";
-import { PhoneOtp } from "./phone-otp";
+import { PhoneEmailButton } from "./phone-email-button";
 
 export function AuthScreen({ variant, next, error }: { variant: "signin" | "signup"; next: string; error?: string }) {
   const { lang } = useLang();
@@ -53,7 +53,7 @@ export function AuthScreen({ variant, next, error }: { variant: "signin" | "sign
           <span className="h-px flex-1 bg-line" />{t.or}<span className="h-px flex-1 bg-line" />
         </div>
 
-        <PhoneOtp purpose="signin" next={next} onVerified={(r) => { router.replace(r.next ?? next); router.refresh(); }} />
+        <PhoneEmailButton purpose="signin" next={next} onVerified={(r) => { router.replace(r.next ?? next); router.refresh(); }} />
 
         <p className="mt-8 text-center text-[15px] text-ink-soft">
           {v.switch}{" "}

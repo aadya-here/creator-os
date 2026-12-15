@@ -44,23 +44,15 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- ───────── otp_requests (server only) ─────────
--- One row per OTP sent. Used for rate limiting and to hold the provider's reference for verify.
-create table public.otp_requests (
-  id            bigint generated always as identity primary key,
-  phone         text not null,
-  purpose       text not null check (purpose in ('signin', 'link')),
-  user_id       uuid references auth.users (id) on delete cascade,  -- set when linking to a signed-in account
-  ip            text,
-  provider      text not null,
-  provider_ref  text not null,
-  attempts      int not null default 0,
-  consumed_at   timestamptz,
-  created_at    timestamptz not null default now()
+-- ───────── phone_verifications (server only) ─────────
+-- One row per phone.email verification we accepted. The primary key on the URL hash
+-- makes each verification single-use, so a leaked user_json_url can't be replayed.
+create table if not exists public.phone_verifications (
+  url_hash    text primary key,
+  phone       text not null,
+  purpose     text not null check (purpose in ('signin', 'link')),
+  created_at  timestamptz not null default now()
 );
 
-create index otp_requests_phone_idx on public.otp_requests (phone, created_at desc);
-create index otp_requests_ip_idx on public.otp_requests (ip, created_at desc);
-
 -- RLS on with no policies: only the service role (server) can read or write.
-alter table public.otp_requests enable row level security;
+alter table public.phone_verifications enable row level security;

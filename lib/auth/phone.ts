@@ -13,17 +13,13 @@ export const e164 = (mobile: string) => `91${mobile}`;
 
 /**
  * Phone-only accounts need an email for Supabase's admin generateLink, which is how the server
- * starts a session after Eko has verified the code. The .invalid TLD is reserved and never delivers.
+ * starts a session after phone.email has verified the number. The .invalid TLD is reserved and never delivers.
  * Keep in sync with handle_new_user() in supabase/migrations.
  */
 export const placeholderEmail = (mobile: string) => `${e164(mobile)}@phone.kolabo.invalid`;
 
-export function clientIp(req: Request) {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
-}
-
 /** Finds the account that owns this verified phone, or creates a phone-only one. Returns its email for generateLink. */
-export async function findOrCreatePhoneUser(admin: SupabaseClient, mobile: string): Promise<string> {
+export async function findOrCreatePhoneUser(admin: SupabaseClient, mobile: string, name = ""): Promise<string> {
   const { data: profile } = await admin.from("profiles").select("user_id").eq("phone", mobile).maybeSingle();
 
   if (profile) {
@@ -38,7 +34,7 @@ export async function findOrCreatePhoneUser(admin: SupabaseClient, mobile: strin
     email_confirm: true,
     phone: e164(mobile),
     phone_confirm: true,
-    user_metadata: { signup_method: "phone" },
+    user_metadata: { signup_method: "phone", ...(name ? { full_name: name } : {}) },
   });
   if (error || !data.user) throw new Error(`createUser failed: ${error?.message}`);
 
@@ -50,4 +46,18 @@ export async function findOrCreatePhoneUser(admin: SupabaseClient, mobile: strin
 /** Only allow same-site relative redirects. */
 export function safeNext(next: unknown, fallback = "/app") {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
+}
+
+/** Makes sure a profile row exists (accounts created before the migration, or if the trigger ever missed one). */
+export async function ensureProfile(admin: SupabaseClient, user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> }) {
+  const meta = user.user_metadata ?? {};
+  const name = (meta.full_name ?? meta.name ?? null) as string | null;
+  const email = user.email && !user.email.endsWith("@phone.kolabo.invalid") ? user.email : null;
+  await admin.from("profiles").upsert({ user_id: user.id, display_name: name, email }, { onConflict: "user_id", ignoreDuplicates: true });
+}
+
+/** A phone-only account (made by phone sign-in) is identified by its placeholder email. */
+export async function isPhoneOnlyAccount(admin: SupabaseClient, userId: string) {
+  const { data } = await admin.auth.admin.getUserById(userId);
+  return !!data.user?.email?.endsWith("@phone.kolabo.invalid");
 }

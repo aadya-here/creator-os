@@ -6,7 +6,7 @@ import { useState } from "react";
 import { LangToggle, Logo } from "../landing/nav";
 import { useLang } from "../landing/providers";
 import { authCopy } from "./copy";
-import { PhoneOtp } from "./phone-otp";
+import { PhoneEmailButton } from "./phone-email-button";
 
 export function AppHome({ name, phone }: { name: string; phone: string | null }) {
   const { lang } = useLang();
@@ -28,7 +28,7 @@ export function AppHome({ name, phone }: { name: string; phone: string | null })
           <m.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="mt-8 rounded-[1.75rem] border border-line bg-paper p-5">
             <h2 className="font-display text-xl font-bold">{t.app.linkTitle}</h2>
             <p className="mt-1 mb-4 text-sm text-ink-soft">{t.app.linkBody}</p>
-            <PhoneOtp purpose="link" onVerified={() => router.refresh()} />
+            <PhoneEmailButton purpose="link" onVerified={() => router.refresh()} />
             <button onClick={() => setHideLink(true)} className="mt-2 min-h-11 w-full text-sm font-semibold text-ink-soft">
               {t.app.linkLater}
             </button>
