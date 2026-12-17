@@ -10,6 +10,7 @@ import type { Brand, ContractRow, DealRow, Deliverable, EventRow, InvoiceRow } f
 import { addDays, financialYear, todayIST } from "@/lib/app/dates";
 import type { Plan } from "@/lib/app/plans";
 import { DEFAULT_ORDER, type StageRow } from "@/lib/app/stages";
+import { average, payDays, speedOf } from "@/lib/app/pay-speed";
 
 const LEVEL: Record<string, "deal" | "deliverable"> = {
   initiation: "deal", finalised: "deal", awaiting_script: "deliverable", shot: "deliverable", draft: "deliverable", approved: "deliverable", invoice_raised: "deal", payment_received: "deal",
@@ -252,13 +253,17 @@ export function income(): IncomeData {
   };
 }
 
+const asPaid = (i: { id: string; status: string; sent_at: string | null }) => ({ id: i.id, status: i.status, sent_on: i.sent_at ? i.sent_at.slice(0, 10) : null });
+
 export function brandRows(): BrandRow[] {
   const { brands, deals, invoices } = demoData();
   const t = today();
   return brands.map((b) => {
     const ids = deals.filter((d) => d.brand_id === b.id).map((d) => d.id);
     const mine = invoices.filter((i) => ids.includes(i.deal_id));
-    return { id: b.id, name: b.name, contact: b.contact_name, deals: ids.length, billed: mine.reduce((n, i) => n + i.total_paise, 0), late: mine.some((i) => i.status !== "paid" && !!i.due_date && i.due_date < t) };
+    const late = mine.some((i) => i.status !== "paid" && !!i.due_date && i.due_date < t);
+    const avgDays = average(payDays(mine.map(asPaid), mine.filter((i) => i.paid_on).map((i) => ({ invoice_id: i.id, received_on: i.paid_on! }))).map((x) => x.days));
+    return { id: b.id, name: b.name, contact: b.contact_name, deals: ids.length, billed: mine.reduce((n, i) => n + i.total_paise, 0), late, avgDays, speed: speedOf(avgDays, late) };
   });
 }
 
@@ -268,13 +273,13 @@ export function brandPage(id: string) {
   if (!b) return null;
   const mine = deals.filter((d) => d.brand_id === id);
   const invs = invoices.filter((i) => mine.some((d) => d.id === i.deal_id));
-  const gaps = invs.filter((i) => i.paid_on && i.sent_at).map((i) => Math.round((Date.parse(i.paid_on!) - Date.parse(i.sent_at!.slice(0, 10))) / 864e5));
+  const gaps = payDays(invs.map(asPaid), invs.filter((i) => i.paid_on).map((i) => ({ invoice_id: i.id, received_on: i.paid_on! }))).map((x) => x.days);
   const t = today();
   return {
     brand: b as Brand,
     deals: mine.map((d): BrandDeal => ({ id: d.id, title: d.title, value: d.value_paise, status: d.status, stage: d.board })),
     billed: invs.reduce((n, i) => n + i.total_paise, 0),
-    avgDays: gaps.length ? Math.round(gaps.reduce((a, c) => a + c, 0) / gaps.length) : null,
+    avgDays: average(gaps),
     lateCount: invs.filter((i) => i.status !== "paid" && !!i.due_date && i.due_date < t).length,
   };
 }

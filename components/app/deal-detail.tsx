@@ -41,7 +41,7 @@ export function DealDetail(p: {
   const { work } = sequence(p.stages);
   const allApproved = p.deliverables.length > 0 && p.deliverables.every((d) => d.stage_id && byId.get(d.stage_id) && byId.get(d.stage_id)!.position >= (work[work.length - 1]?.position ?? Infinity));
 
-  const openGate = (kind: Gate["kind"], toId?: string, deliverableId?: string) => setGate({ dealId: p.deal.id, deliverableId, kind, stageLabel: toId ? label(toId) : "" });
+  const openGate = (kind: Gate["kind"], toId?: string, deliverableId?: string) => setGate({ dealId: p.deal.id, deliverableId, kind, stageLabel: toId ? label(toId) : "", brand: p.brand.name });
 
   const advance = async () => {
     setMoveError(null);

@@ -11,7 +11,7 @@ import type { GateKind } from "@/lib/app/stages";
 import { btnDark, btnLight, btnPrimary, input, Notice, Sheet, useRun, useT } from "../ui";
 import { useActions } from "./actions";
 
-export type Gate = { dealId: string; deliverableId?: string; kind: GateKind; stageLabel: string };
+export type Gate = { dealId: string; deliverableId?: string; kind: GateKind; stageLabel: string; brand?: string };
 const TYPES = ["reel", "story", "post", "video", "short", "other"] as const;
 
 /** The one question asked when a deal moves on. "Skip for now" is always there, except for payment. */
@@ -93,6 +93,7 @@ function PaymentPanel({ gate, onDone }: { gate: Gate; onDone: (moved: boolean) =
   const [date, setDate] = useState(todayIST());
   const [method, setMethod] = useState("upi");
   const [done, setDone] = useState<boolean | null>(null);
+  const [sooner, setSooner] = useState<number | null>(null);
   const g = t.gates.payment;
 
   useEffect(() => {
@@ -106,6 +107,7 @@ function PaymentPanel({ gate, onDone }: { gate: Gate; onDone: (moved: boolean) =
       <m.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="py-6 text-center">
         <p className="text-6xl" aria-hidden>🎉</p>
         <p className="mt-3 font-display text-3xl font-extrabold">{done ? g.paidFull : g.paidPart}</p>
+        {done && sooner !== null && gate.brand && <p className="mt-2 font-semibold text-paid">⚡ {g.faster(sooner, gate.brand)}</p>}
         <button onClick={() => onDone(true)} className={`${btnDark} mt-6 w-full`}>{t.common.done}</button>
       </m.div>
     );
@@ -143,7 +145,7 @@ function PaymentPanel({ gate, onDone }: { gate: Gate; onDone: (moved: boolean) =
         ))}
       </div>
       <Notice>{error}</Notice>
-      <button disabled={pending} onClick={() => run(() => recordPayment(inv.id, { amount: value, date, method }), (r) => setDone((r as { paid?: boolean }).paid ?? false))} className={`${btnPrimary} mt-5 w-full`}>
+      <button disabled={pending} onClick={() => run(() => recordPayment(inv.id, { amount: value, date, method }), (r) => { const x = r as { paid?: boolean; fasterBy?: number | null }; setSooner(x.fasterBy ?? null); setDone(x.paid ?? false); })} className={`${btnPrimary} mt-5 w-full`}>
         {pending ? t.common.saving : g.save}
       </button>
     </div>

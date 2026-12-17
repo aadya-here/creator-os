@@ -185,13 +185,13 @@ export async function restoreStages(): Promise<Res> {
 
 /* ───────── portfolio, reminders, push ───────── */
 
-export async function savePortfolio(p: { is_public: boolean; slug: string; show_brand_names: boolean; show_rates: boolean }): Promise<Res> {
+export async function savePortfolio(p: { is_public: boolean; slug: string; show_brand_names: boolean; show_rates: boolean; show_post_links: boolean }): Promise<Res> {
   const v = await getViewer();
   if (!v) return fail("server");
   const slug = clip(p.slug, 30).toLowerCase().replace(/^@/, "");
   if (p.is_public && !/^[a-z0-9][a-z0-9._-]{2,29}$/.test(slug)) return fail("bad_slug");
   if (slug && !/^[a-z0-9][a-z0-9._-]{2,29}$/.test(slug)) return fail("bad_slug");
-  const { error } = await v.supabase.from("portfolio_settings").update({ is_public: !!p.is_public, slug: slug || null, show_brand_names: !!p.show_brand_names, show_rates: !!p.show_rates }).eq("workspace_id", v.workspaceId);
+  const { error } = await v.supabase.from("portfolio_settings").update({ is_public: !!p.is_public, slug: slug || null, show_brand_names: !!p.show_brand_names, show_rates: !!p.show_rates, show_post_links: !!p.show_post_links }).eq("workspace_id", v.workspaceId);
   if (error) return fail(error.code === "23505" ? "slug_taken" : "server");
   revalidatePath("/app", "layout");
   return { ok: true };

@@ -77,7 +77,7 @@ export function Pipeline({ deals, stages, today, added }: { deals: BoardDeal[]; 
     if (!r) { queueStore.push(d.id); return; } // lost connection mid-way: keep it for later
     if (r.ok) return router.refresh();
     clear();
-    if (r.needs) setGate({ dealId: d.id, kind: r.needs, stageLabel: r.toId ? label(r.toId) : "" });
+    if (r.needs) setGate({ dealId: d.id, kind: r.needs, stageLabel: r.toId ? label(r.toId) : "", brand: d.brand_name ?? undefined });
     else setToast(errText(t, r.error));
   };
 

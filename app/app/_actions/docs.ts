@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { dealFor, invoiceDoc, isToken, loadStages, logEvent, resolveGate } from "@/lib/app/data";
-import { addDays, todayIST } from "@/lib/app/dates";
+import { addDays, todayIST, toIso } from "@/lib/app/dates";
+import { average, fasterBy, payDays } from "@/lib/app/pay-speed";
 import { UPI_ID, totals, type LineItem } from "@/lib/app/invoice";
 import { rupeesToPaise } from "@/lib/app/money";
 import { notify } from "@/lib/app/push";
@@ -126,7 +127,7 @@ export async function voidInvoice(invoiceId: string): Promise<Res> {
 /* ───────── payments ───────── */
 
 /** Records money received. Paid in full: the deal moves to "Payment received" and is archived (undo for 7 days). */
-export async function recordPayment(invoiceId: string, input: { amount: string; date: string; method: string; note?: string }): Promise<Res<{ paid: boolean }>> {
+export async function recordPayment(invoiceId: string, input: { amount: string; date: string; method: string; note?: string }): Promise<Res<{ paid: boolean; fasterBy: number | null }>> {
   const v = await getViewer();
   if (!v) return fail("server");
   const doc = await invoiceDoc(v.supabase, { id: invoiceId });
@@ -140,11 +141,13 @@ export async function recordPayment(invoiceId: string, input: { amount: string; 
   const { error } = await admin.from("payments").insert({ invoice_id: invoiceId, amount_paise: paise, received_on: date, method, note: input.note?.trim().slice(0, 300) || null });
   if (error) return fail("server");
 
-  const { data: all } = await admin.from("payments").select("amount_paise").eq("invoice_id", invoiceId);
+  const { data: all } = await admin.from("payments").select("amount_paise, received_on").eq("invoice_id", invoiceId);
   const received = (all ?? []).reduce((n, p) => n + Number(p.amount_paise), 0);
   const due = Number(doc.inv.total_paise) - Number(doc.inv.tds_paise);
   const paid = received >= due;
+  let sooner: number | null = null;
   if (paid) {
+    sooner = await soonerThanUsual(v.supabase, doc.deal?.brand_id, invoiceId, doc.inv.sent_at, (all ?? []).map((p) => p.received_on as string).sort().pop() ?? date).catch(() => null);
     await admin.from("invoices").update({ status: "paid" }).eq("id", invoiceId);
     const deal = await dealFor(v, doc.inv.deal_id);
     if (deal) {
@@ -157,7 +160,21 @@ export async function recordPayment(invoiceId: string, input: { amount: string; 
     }
   }
   revalidatePath("/app", "layout");
-  return { ok: true, paid };
+  return { ok: true, paid, fasterBy: sooner };
+}
+
+/** "Paisa mila, 3 days faster than usual": compares this invoice with the brand's other paid invoices. */
+async function soonerThanUsual(db: NonNullable<Awaited<ReturnType<typeof getViewer>>>["supabase"], brandId: string | undefined, invoiceId: string, sentAt: string | null, paidOn: string) {
+  if (!brandId || !sentAt) return null;
+  const { data: deals } = await db.from("deals").select("id").eq("brand_id", brandId);
+  const ids = (deals ?? []).map((d) => d.id);
+  if (!ids.length) return null;
+  const { data: invs } = await db.from("invoices").select("id, status, sent_at").in("deal_id", ids).eq("status", "paid").neq("id", invoiceId);
+  if (!invs?.length) return null;
+  const { data: pays } = await db.from("payments").select("invoice_id, received_on").in("invoice_id", invs.map((i) => i.id));
+  const usual = average(payDays(invs.map((i) => ({ id: i.id, status: i.status, sent_on: i.sent_at ? toIso(i.sent_at) : null })), pays ?? []).map((x) => x.days));
+  const [mine] = payDays([{ id: invoiceId, status: "paid", sent_on: toIso(sentAt) }], [{ invoice_id: invoiceId, received_on: paidOn }]);
+  return mine ? fasterBy(mine.days, usual) : null;
 }
 
 /** Undo "paid" within 7 days: reopens the deal and removes the payment(s) recorded at that moment. */

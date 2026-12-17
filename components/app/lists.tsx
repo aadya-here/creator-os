@@ -5,23 +5,38 @@ import { useMemo, useState } from "react";
 
 import { fmtDate, fmtTime } from "@/lib/app/dates";
 import { formatPaise } from "@/lib/app/money";
+import type { Speed } from "@/lib/app/pay-speed";
 import { Chip, card, Empty, input, PageTitle, useRun, useT } from "../ui";
 import { BrandForm } from "./brand-form";
 import type { Brand } from "./types";
 import { useActions } from "./actions";
 
-export type BrandRow = { id: string; name: string; contact: string | null; deals: number; billed: number; late: boolean };
+export type BrandRow = { id: string; name: string; contact: string | null; deals: number; billed: number; late: boolean; avgDays: number | null; speed: Speed };
 
 export function BrandsList({ rows }: { rows: BrandRow[] }) {
   const { t } = useT();
+  const [show, setShow] = useState<"all" | "fast" | "late">("all");
+  const shown = show === "all" ? rows : rows.filter((r) => r.speed === show);
+  const count = (k: "fast" | "late") => rows.filter((r) => r.speed === k).length;
   return (
     <>
       <PageTitle>{t.tabs.brands}</PageTitle>
+      {rows.length > 0 && (
+        <div role="radiogroup" aria-label={t.brand.filter} className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+          {(["all", "fast", "late"] as const).map((k) => (
+            <button key={k} role="radio" aria-checked={show === k} onClick={() => setShow(k)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${show === k ? "bg-ink text-cream" : "bg-ink/5"}`}>
+              {t.brand[k]}{k !== "all" && <span className="ml-1.5 opacity-70">{count(k)}</span>}
+            </button>
+          ))}
+        </div>
+      )}
       {rows.length === 0 ? (
         <Empty title={t.brand.emptyTitle} body={t.brand.emptyBody} />
+      ) : shown.length === 0 ? (
+        <p className="py-8 text-center text-ink-soft">{t.brand.noneFilter}</p>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
-          {rows.map((r) => (
+          {shown.map((r) => (
             <li key={r.id}>
               <Link href={`/app/brands/${r.id}`} className={`${card} block`}>
                 <span className="flex items-baseline justify-between gap-3">
@@ -30,7 +45,9 @@ export function BrandsList({ rows }: { rows: BrandRow[] }) {
                 </span>
                 <span className="mt-2 flex flex-wrap gap-2">
                   <Chip>{t.brand.dealsCount(r.deals)}</Chip>
-                  {r.late && <Chip tone="warn">{t.brand.late}</Chip>}
+                  {r.speed === "fast" && <Chip tone="good">{t.brand.fast}</Chip>}
+                  {r.speed === "late" && <Chip tone="bad">{t.brand.late}</Chip>}
+                  {r.avgDays !== null && <Chip>{t.brand.usual(r.avgDays)}</Chip>}
                 </span>
               </Link>
             </li>

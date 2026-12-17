@@ -9,7 +9,7 @@ import { btnLight, btnPrimary, card, Field, input, Notice, PageTitle, useRun, us
 export type SettingsData = {
   business: Business; logo: string | null; stages: StageRow[];
   prefs: { digest: boolean; deadline: boolean; overdue: boolean };
-  portfolio: { is_public: boolean; slug: string; show_brand_names: boolean; show_rates: boolean };
+  portfolio: { is_public: boolean; slug: string; show_brand_names: boolean; show_rates: boolean; show_post_links: boolean };
   vapid: string | null;
 };
 
@@ -120,6 +120,7 @@ function PortfolioForm({ d }: { d: SettingsData }) {
       </div>
       <Toggle label={k.showBrands} on={p.show_brand_names} onChange={(v) => ch({ show_brand_names: v })} />
       <Toggle label={k.showRates} on={p.show_rates} onChange={(v) => ch({ show_rates: v })} />
+      <Toggle label={k.showPosts} on={p.show_post_links} onChange={(v) => ch({ show_post_links: v })} />
       <Notice>{error}</Notice>
       <button disabled={pending} onClick={() => run(() => savePortfolio(p), () => setSaved(true))} className={`${btnPrimary} w-full`}>{saved ? `✓ ${t.contract.saved}` : t.common.save}</button>
       {d.portfolio.is_public && d.portfolio.slug && <Link href={`/p/${d.portfolio.slug}`} target="_blank" className="block min-h-11 content-center text-sm font-bold underline">{k.viewPortfolio}</Link>}
