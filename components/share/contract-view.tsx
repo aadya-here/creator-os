@@ -3,7 +3,7 @@ import { contractSections, DISCLAIMER, type Clauses } from "@/lib/app/contract";
 /** The agreement as a page: brand share page and the creator's live preview. */
 export function ContractView({ c, creator }: { c: Clauses; creator?: string }) {
   return (
-    <article className="rounded-3xl border border-line bg-white p-5 text-sm leading-relaxed sm:p-8">
+    <article data-theme="light" className="rounded-3xl border border-line bg-white p-5 text-sm leading-relaxed sm:p-8">
       <h2 className="font-display text-2xl font-extrabold tracking-tight">Collaboration Agreement</h2>
       <p className="mb-5 text-ink-soft">{creator || c.creatorName} × {c.brandName}</p>
       {c.manual ? (

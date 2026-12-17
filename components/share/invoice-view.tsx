@@ -8,7 +8,7 @@ export function InvoiceView({ d }: { d: InvoiceData }) {
     <div className={`flex justify-between gap-6 py-1 ${strong ? "text-lg font-extrabold" : ""}`}><dt>{label}</dt><dd>{value}</dd></div>
   );
   return (
-    <article className="rounded-3xl border border-line bg-white p-5 text-sm sm:p-8">
+    <article data-theme="light" className="rounded-3xl border border-line bg-white p-5 text-sm sm:p-8">
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}

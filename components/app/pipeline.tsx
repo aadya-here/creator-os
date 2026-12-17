@@ -9,7 +9,6 @@ import { fmtDate } from "@/lib/app/dates";
 import { formatPaise } from "@/lib/app/money";
 import { flushQueue, queueStore } from "@/lib/app/queue";
 import { predictNext, sequence, stageName, type StageRow } from "@/lib/app/stages";
-import { LangToggle, Logo } from "../landing/nav";
 import { btnPrimary, Chip, Empty, errText, useT } from "../ui";
 import { GateSheet, type Gate } from "./gate-sheet";
 import { useActions } from "./actions";
@@ -42,7 +41,7 @@ const viewStore = prefs("kolabo-view");
 
 type View = "auto" | "list" | "columns";
 
-export function Pipeline({ deals, stages, today, added, unread }: { deals: BoardDeal[]; stages: StageRow[]; today: string; added?: string; unread: number }) {
+export function Pipeline({ deals, stages, today, added }: { deals: BoardDeal[]; stages: StageRow[]; today: string; added?: string }) {
   const { moveDeal } = useActions();
   const { t, locale } = useT();
   const router = useRouter();
@@ -121,18 +120,8 @@ export function Pipeline({ deals, stages, today, added, unread }: { deals: Board
 
   return (
     <>
-      <header className="flex items-center justify-between gap-3 lg:hidden">
-        <Logo />
-        <div className="flex items-center gap-2">
-          <Link href="/app/notifications" aria-label={t.nav.notifications} className="relative grid size-11 place-items-center rounded-full bg-ink/5">
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4" /></svg>
-            {unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid size-5 place-items-center rounded-full bg-coral text-[11px] font-bold text-on-primary">{unread}</span>}
-          </Link>
-          <LangToggle />
-        </div>
-      </header>
 
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4 lg:mt-0">
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-4 lg:mt-0">
         <section data-theme="light" className="min-w-0 flex-1 rounded-[1.75rem] bg-ink p-5 text-cream lg:max-w-sm">
           <p className="text-sm text-cream/70">{t.pipeline.inPipeline}</p>
           <p className="mt-1 font-display text-4xl font-extrabold">{formatPaise(total)}</p>

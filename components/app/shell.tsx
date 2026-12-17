@@ -41,24 +41,25 @@ const TABS = [
 const FOCUSED = ["/app/onboarding", "/app/deals/new"];
 const isFocused = (p: string) => FOCUSED.includes(p) || /^\/app\/deals\/[^/]+\/(contract|invoice)$/.test(p);
 
-export function AppShell({ savedLocale, unread, plan, enforced, children }: { savedLocale: "en" | "hi"; unread: number; plan: Plan; enforced: boolean; children: React.ReactNode }) {
+export function AppShell({ savedLocale, unread, plan, enforced, demo = false, base = "/app", children }: { savedLocale: "en" | "hi"; unread: number; plan: Plan; enforced: boolean; demo?: boolean; base?: string; children: React.ReactNode }) {
   const { t, lang } = useT();
-  const path = usePathname();
+  const raw = usePathname();
+  const path = base !== "/app" && raw.startsWith(base) ? `/app${raw.slice(base.length)}` : raw; // the demo lives under /demo/<role>
   const onboarding = path === "/app/onboarding";
   const tabs = !isFocused(path);
   const active = (href: string) => (href === "/app" ? path === "/app" || path.startsWith("/app/deals") : path.startsWith(href));
 
-  useEffect(() => registerPwa(), []);
+  useEffect(() => { if (!demo) registerPwa(); }, [demo]);
   // Keep the saved language in step with the toggle, so it follows the person to a new phone.
   useEffect(() => {
-    if (lang !== savedLocale && !onboarding) void saveLocale(lang).catch(() => {});
-  }, [lang, savedLocale, onboarding]);
+    if (lang !== savedLocale && !onboarding && !demo) void saveLocale(lang).catch(() => {});
+  }, [lang, savedLocale, onboarding, demo]);
 
   return (
     <TrialProvider plan={plan} enforced={enforced}>
     <div className={onboarding ? "" : "lg:pl-64"}>
       {!onboarding && (
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-paper px-4 py-6 lg:flex">
+        <aside className={`fixed ${demo ? "top-11" : "top-0"} bottom-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-paper px-4 py-6 lg:flex`}>
           <div className="flex flex-wrap items-center gap-x-2 px-3"><Link href="/app"><Logo /></Link><TrialPill /></div>
           <Link href="/app/deals/new" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-coral font-bold text-on-primary">
             <span aria-hidden className="text-xl leading-none">+</span> {t.pipeline.add}
@@ -82,10 +83,19 @@ export function AppShell({ savedLocale, unread, plan, enforced, children }: { sa
 
       <main className={`mx-auto w-full max-w-md px-5 pt-3 ${tabs ? "pb-32" : "pb-10"} lg:max-w-6xl lg:px-10 lg:pt-8 lg:pb-12`}>
         {!onboarding && (
-          <div className="mb-2 flex items-center justify-between gap-2 lg:hidden">
-            <Link href="/app" className="flex min-h-11 items-center"><Logo /></Link>
-            <TrialPill />
-          </div>
+          <header className="mb-3 flex items-start justify-between gap-2 lg:hidden">
+            <div className="min-w-0">
+              <Link href="/app" className="flex min-h-11 items-center"><Logo /></Link>
+              <TrialPill className="-mt-1 min-h-8" />
+            </div>
+            <div className="flex items-center gap-2 pt-0.5">
+              <Link href="/app/notifications" aria-label={t.nav.notifications} className="relative grid size-11 place-items-center rounded-full bg-ink/5">
+                <Icon d={I.bell} />
+                {unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid size-5 place-items-center rounded-full bg-coral text-[11px] font-bold text-on-primary">{unread}</span>}
+              </Link>
+              <LangToggle />
+            </div>
+          </header>
         )}
         <TrialEndedBanner />
         {children}

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Karla, Montserrat, Mukta } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const karla = Karla({
@@ -64,14 +65,13 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${karla.variable} ${montserrat.variable} ${mukta.variable} antialiased`}
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("kolabo-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`,
-          }}
-        />
-      </head>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        {/* Sets data-theme before first paint, from the saved choice or the system setting (no flash). */}
+        <Script id="theme" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem("kolabo-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`}
+        </Script>
+      </body>
     </html>
   );
 }

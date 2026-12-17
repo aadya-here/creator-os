@@ -18,7 +18,6 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
   if (error) throw new Error(`pipeline: ${error.message}`);
 
   const stages = await loadStages(viewer.supabase, viewer.workspaceId);
-  const unread = (await viewer.supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null)).count ?? 0;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-  return <Pipeline deals={data as BoardDeal[]} stages={stages} today={today} added={(await searchParams).added} unread={unread} />;
+  return <Pipeline deals={data as BoardDeal[]} stages={stages} today={today} added={(await searchParams).added} />;
 }

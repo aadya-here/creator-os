@@ -66,6 +66,7 @@ export function DealDetail(p: {
   })();
 
   const wa = `https://wa.me/${p.brand.phone ? `91${p.brand.phone}` : ""}?text=${encodeURIComponent(t.deal.msgText(p.brand.name))}`;
+  // built on click: it needs location.origin, which doesn't exist while the server renders
   const remind = (i: InvoiceRow) => `https://wa.me/${p.brand.phone ? `91${p.brand.phone}` : ""}?text=${encodeURIComponent(t.invoice.remindText(p.brand.name, i.number ?? "", formatPaise(Number(i.total_paise) - Number(i.tds_paise) - i.paid_paise), `${location.origin}/i/${i.share_token}`))}`;
 
   return (
@@ -162,7 +163,7 @@ export function DealDetail(p: {
                     <span className="flex flex-wrap gap-x-4 text-sm font-semibold">
                       <Link href={`/app/deals/${p.deal.id}/invoice?id=${i.id}`} className="min-h-11 content-center underline">{i.status === "draft" ? t.common.edit : t.common.open}</Link>
                       {i.status !== "draft" && <a href={`/api/pdf/invoice/${i.share_token}`} target="_blank" rel="noopener" className="min-h-11 content-center underline">PDF</a>}
-                      {overdue && <a href={remind(i)} target="_blank" rel="noopener" className="min-h-11 content-center underline">{t.invoice.remind}</a>}
+                      {overdue && <button type="button" onClick={() => window.open(remind(i), "_blank", "noopener")} className="min-h-11 content-center underline">{t.invoice.remind}</button>}
                       {(i.status === "sent" || i.status === "viewed") && <button onClick={() => confirm(t.invoice.voidConfirm) && run(() => voidInvoice(i.id))} className="min-h-11 text-ink-soft underline">{t.invoice.void}</button>}
                     </span>
                   </div>

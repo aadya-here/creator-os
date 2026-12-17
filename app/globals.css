@@ -116,8 +116,10 @@ html {
 }
 
 /* Islands set their own default text colour; :where keeps it weaker than any utility class */
-:where([data-theme="light"]) {
-  color: var(--ink);
+@layer base {
+  :where([data-theme="light"]) {
+    color: var(--ink);
+  }
 }
 
 body {
