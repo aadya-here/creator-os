@@ -19,6 +19,8 @@ const en = {
   pipeline: {
     title: "Your deals",
     inPipeline: "In pipeline",
+    needsYou: "Needs you today",
+    needsWhy: { overdue: "late", today: "due today", missing: "details missing" },
     deals: (n: number) => (n === 1 ? "1 deal" : `${n} deals`),
     add: "New deal",
     emptyTitle: "No deals yet",
@@ -512,6 +514,8 @@ const hi: AppCopy = {
   pipeline: {
     title: "Aapki deals",
     inPipeline: "Chal rahi deals",
+    needsYou: "Aaj aapka dhyan chahiye",
+    needsWhy: { overdue: "late", today: "aaj due", missing: "details baaki" },
     deals: (n) => (n === 1 ? "1 deal" : `${n} deals`),
     add: "Nayi deal",
     emptyTitle: "Abhi koi deal nahi",

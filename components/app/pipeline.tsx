@@ -86,6 +86,11 @@ export function Pipeline({ deals, stages, today, added }: { deals: BoardDeal[]; 
   const visible = [...pre, ...work, ...post];
   const grouped = visible.map((s) => ({ stage: s, deals: deals.filter((d) => stageOf(d) === s.id) }));
   const sum = (l: BoardDeal[]) => l.reduce((n, d) => n + Number(d.value_paise), 0);
+  // late or due today first, then deals missing details
+  const needs = deals
+    .map((d) => ({ d, why: d.next_due_date && d.next_due_date < today ? "overdue" as const : d.next_due_date === today ? "today" as const : d.missing_info ? "missing" as const : null }))
+    .filter((x): x is { d: BoardDeal; why: "overdue" | "today" | "missing" } => x.why !== null)
+    .sort((a, b) => ["overdue", "today", "missing"].indexOf(a.why) - ["overdue", "today", "missing"].indexOf(b.why));
 
   const card = (d: BoardDeal) => {
     const sid = stageOf(d);
@@ -122,12 +127,12 @@ export function Pipeline({ deals, stages, today, added }: { deals: BoardDeal[]; 
     <>
 
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4 lg:mt-0">
-        <section data-theme="light" className="min-w-0 flex-1 rounded-[1.75rem] bg-ink p-5 text-cream lg:max-w-sm">
+        <section data-theme="light" className="min-w-0 flex-1 basis-full rounded-[1.75rem] bg-ink p-5 text-cream sm:basis-auto lg:max-w-sm">
           <p className="text-sm text-cream/70">{t.pipeline.inPipeline}</p>
           <p className="mt-1 font-display text-4xl font-extrabold">{formatPaise(total)}</p>
           <p className="mt-1 text-sm text-cream/70">{t.pipeline.deals(deals.length)}</p>
         </section>
-        <div role="group" aria-label={t.pipeline.view} className="hidden gap-1 rounded-full bg-ink/5 p-1 text-sm font-semibold sm:flex">
+        <div role="group" aria-label={t.pipeline.view} className="flex gap-1 rounded-full bg-ink/5 p-1 text-sm font-semibold">
           {(["list", "columns"] as const).map((v) => {
             const on = view === v; // "auto" = columns on wide screens, list on phones, so neither is pinned
             return <button key={v} aria-pressed={on} onClick={() => viewStore.set(v)} className={`min-h-9 rounded-full px-4 ${on ? "bg-ink text-cream" : "text-ink-soft"}`}>{t.pipeline[v]}</button>;
@@ -136,6 +141,21 @@ export function Pipeline({ deals, stages, today, added }: { deals: BoardDeal[]; 
       </div>
       <h1 className="sr-only">{t.pipeline.title}</h1>
       {toast && <p role="alert" className="mt-4 rounded-2xl bg-late-soft p-3 text-sm font-semibold text-late">{toast}</p>}
+      {needs.length > 0 && (
+        <section aria-labelledby="needs" className="mt-6 rounded-3xl border border-accent bg-accent-soft p-4 text-ink">
+          <h2 id="needs" className="mb-2 text-sm font-bold">{t.pipeline.needsYou} · {needs.length}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {needs.map(({ d, why }) => (
+              <li key={d.id}>
+                <Link href={`/app/deals/${d.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-paper px-3 text-sm font-semibold">
+                  <span aria-hidden className={`size-2 rounded-full ${why === "overdue" ? "bg-late" : why === "today" ? "bg-accent" : "bg-ink-soft"}`} />
+                  {d.brand_name} <span className="font-normal text-ink-soft">· {t.pipeline.needsWhy[why]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {deals.length === 0 ? (
         <section className="mt-8">
