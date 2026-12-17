@@ -33,6 +33,16 @@ export function speedOf(avgDays: number | null, hasOverdue: boolean): Speed {
   return null;
 }
 
+/** Was the deal paid by its invoices' due dates? null when nothing was paid. */
+export function paidOnTime(invoices: { id: string; status: string; due_date: string | null }[], payments: Payment[]): boolean | null {
+  const paid = invoices.filter((i) => i.status === "paid" && i.due_date);
+  if (!paid.length) return null;
+  return paid.every((i) => {
+    const last = payments.filter((p) => p.invoice_id === i.id).map((p) => p.received_on).sort().pop();
+    return !!last && last <= i.due_date!;
+  });
+}
+
 /** For "Paisa mila": how many days sooner than this brand usually pays (null when not sooner or no history). */
 export function fasterBy(thisDays: number, usualDays: number | null): number | null {
   if (usualDays === null) return null;

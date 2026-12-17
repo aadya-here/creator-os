@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { fmtDate, fmtTime } from "@/lib/app/dates";
+import { financialYear, fmtDate, fmtTime, toIso } from "@/lib/app/dates";
 import { formatPaise } from "@/lib/app/money";
 import type { Speed } from "@/lib/app/pay-speed";
 import { Chip, card, Empty, input, PageTitle, useRun, useT } from "../ui";
@@ -89,23 +89,64 @@ export function BrandDetail({ brand, deals, billed, avgDays, lateCount }: { bran
   );
 }
 
-export type ArchiveRow = { id: string; brand: string; title: string | null; value: number; stage: string; status: string; at: string | null };
+/** onTime: paid by the invoice due date (null when there was no paid invoice). */
+export type ArchiveRow = { id: string; brand: string; title: string | null; value: number; stage: string; status: string; at: string | null; onTime?: boolean | null };
 
 export function ArchiveList({ rows }: { rows: ArchiveRow[] }) {
   const { t, locale } = useT();
+  const a = t.archive;
   const [q, setQ] = useState("");
-  const shown = useMemo(() => rows.filter((r) => `${r.brand} ${r.title ?? ""}`.toLowerCase().includes(q.trim().toLowerCase())), [rows, q]);
+  const [fy, setFy] = useState("");
+  const [brand, setBrand] = useState("");
+  const [status, setStatus] = useState<"" | "archived" | "cancelled">("");
+  const fyOf = (r: ArchiveRow) => (r.at ? financialYear(toIso(r.at)) : "");
+  const years = useMemo(() => [...new Set(rows.map(fyOf).filter(Boolean))].sort().reverse(), [rows]);
+  const brands = useMemo(() => [...new Set(rows.map((r) => r.brand).filter(Boolean))].sort((x, y) => x.localeCompare(y)), [rows]);
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return rows.filter((r) =>
+      (!needle || `${r.brand} ${r.title ?? ""}`.toLowerCase().includes(needle)) &&
+      (!fy || fyOf(r) === fy) && (!brand || r.brand === brand) && (!status || r.status === status));
+  }, [rows, q, fy, brand, status]);
+  const judged = shown.filter((r) => r.onTime !== undefined && r.onTime !== null);
+  const pct = judged.length ? Math.round((judged.filter((r) => r.onTime).length / judged.length) * 100) : null;
+  const filtered = !!(q || fy || brand || status);
+  const select = `${input} min-h-11 pr-8 text-sm`;
   return (
     <>
       <PageTitle>{t.nav.archive}</PageTitle>
-      <input type="search" aria-label={t.common.search} placeholder={t.common.search} value={q} onChange={(e) => setQ(e.target.value)} className={`${input} mb-5`} />
-      {shown.length === 0 ? <Empty title={t.archive.empty} /> : (
+      <input type="search" aria-label={t.common.search} placeholder={t.common.search} value={q} onChange={(e) => setQ(e.target.value)} className={`${input} mb-3`} />
+      {rows.length > 0 && (
+        <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:max-w-2xl">
+          <select aria-label={a.fy} value={fy} onChange={(e) => setFy(e.target.value)} className={`${select} order-2 sm:order-none`}>
+            <option value="">{a.allYears}</option>
+            {years.map((y) => <option key={y} value={y}>FY {y}</option>)}
+          </select>
+          <select aria-label={a.brand} value={brand} onChange={(e) => setBrand(e.target.value)} className={`${select} order-1 col-span-2 sm:order-none sm:col-span-1`}>
+            <option value="">{a.allBrands}</option>
+            {brands.map((b) => <option key={b} value={b}>{b}</option>)}
+          </select>
+          <select aria-label={a.status} value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className={`${select} order-3 sm:order-none`}>
+            <option value="">{a.any}</option>
+            <option value="archived">{t.deal.status.archived}</option>
+            <option value="cancelled">{t.deal.status.cancelled}</option>
+          </select>
+        </div>
+      )}
+      {rows.length > 0 && (
+        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
+          <span>{a.total(shown.length, formatPaise(shown.filter((r) => r.status !== "cancelled").reduce((n, r) => n + r.value, 0)))}</span>
+          {pct !== null && <span className="font-semibold text-ink">{a.onTime(pct, judged.length)}</span>}
+          {filtered && <button onClick={() => { setQ(""); setFy(""); setBrand(""); setStatus(""); }} className="min-h-11 font-bold underline">{a.clear}</button>}
+        </div>
+      )}
+      {shown.length === 0 ? <Empty title={rows.length ? a.noMatch : a.empty} /> : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {shown.map((r) => (
             <li key={r.id}>
               <Link href={`/app/deals/${r.id}`} className={`${card} block`}>
                 <span className="flex items-baseline justify-between gap-3"><span className="truncate font-bold">{r.brand}</span><span className="font-display font-extrabold">{formatPaise(r.value)}</span></span>
-                <span className="mt-1 flex flex-wrap gap-2 text-sm text-ink-soft">{r.title && <span>{r.title}</span>}{r.at && <span>{fmtDate(r.at.slice(0, 10), locale, true)}</span>}<Chip tone={r.status === "cancelled" ? "warn" : "good"}>{t.deal.status[r.status as "archived" | "cancelled"]}</Chip></span>
+                <span className="mt-1 flex flex-wrap gap-2 text-sm text-ink-soft">{r.title && <span>{r.title}</span>}{r.at && <span>{fmtDate(r.at.slice(0, 10), locale, true)}</span>}<Chip tone={r.status === "cancelled" ? "warn" : "good"}>{t.deal.status[r.status as "archived" | "cancelled"]}</Chip>{r.onTime === false && <Chip tone="bad">{a.paidLate}</Chip>}</span>
               </Link>
             </li>
           ))}

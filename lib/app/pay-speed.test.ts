@@ -1,7 +1,7 @@
 // Brand pay speed: brand filters and the "Paisa mila" line. Run with: pnpm test
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { average, fasterBy, payDays, speedOf } from "./pay-speed.ts";
+import { average, fasterBy, paidOnTime, payDays, speedOf } from "./pay-speed.ts";
 
 describe("payDays", () => {
   it("uses the last payment of a fully paid invoice", () => {
@@ -30,4 +30,13 @@ describe("fasterBy", () => {
   it("counts days sooner than usual", () => assert.equal(fasterBy(12, 15), 3));
   it("null when same, slower or no history", () => { assert.equal(fasterBy(15, 15), null); assert.equal(fasterBy(20, 15), null); assert.equal(fasterBy(5, null), null); });
   it("average rounds", () => { assert.equal(average([10, 11]), 11); assert.equal(average([]), null); });
+});
+
+describe("paidOnTime", () => {
+  const inv = (id: string, due: string, status = "paid") => ({ id, status, due_date: due });
+  it("on the due date counts as on time", () => assert.equal(paidOnTime([inv("a", "2026-11-30")], [{ invoice_id: "a", received_on: "2026-11-30" }]), true));
+  it("a day late is late", () => assert.equal(paidOnTime([inv("a", "2026-11-30")], [{ invoice_id: "a", received_on: "2026-12-01" }]), false));
+  it("judged by the last part payment", () => assert.equal(paidOnTime([inv("a", "2026-11-30")], [{ invoice_id: "a", received_on: "2026-11-10" }, { invoice_id: "a", received_on: "2026-12-04" }]), false));
+  it("every paid invoice must be on time", () => assert.equal(paidOnTime([inv("a", "2026-11-30"), inv("b", "2026-12-30")], [{ invoice_id: "a", received_on: "2026-11-20" }, { invoice_id: "b", received_on: "2027-01-02" }]), false));
+  it("nothing paid: no verdict", () => { assert.equal(paidOnTime([], []), null); assert.equal(paidOnTime([inv("a", "2026-11-30", "void")], []), null); });
 });

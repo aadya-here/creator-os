@@ -10,7 +10,7 @@ import type { Brand, ContractRow, DealRow, Deliverable, EventRow, InvoiceRow } f
 import { addDays, financialYear, todayIST } from "@/lib/app/dates";
 import type { Plan } from "@/lib/app/plans";
 import { DEFAULT_ORDER, type StageRow } from "@/lib/app/stages";
-import { average, payDays, speedOf } from "@/lib/app/pay-speed";
+import { average, paidOnTime, payDays, speedOf } from "@/lib/app/pay-speed";
 
 const LEVEL: Record<string, "deal" | "deliverable"> = {
   initiation: "deal", finalised: "deal", awaiting_script: "deliverable", shot: "deliverable", draft: "deliverable", approved: "deliverable", invoice_raised: "deal", payment_received: "deal",
@@ -22,7 +22,7 @@ export const stages: StageRow[] = DEFAULT_ORDER.map((key, i) => ({ id: `st-${key
 const st = (key: string) => stages.find((s) => s.key === key)!;
 
 export const creatorName = "Riya Sharma";
-export const plan: Plan = { kind: "creator", paid: false, trialEndsAt: null, invoicesUsed: 7, invoiceLimit: 10 };
+export const plan: Plan = { kind: "creator", paid: false, trialEndsAt: null, invoicesUsed: 8, invoiceLimit: 10 };
 
 type DemoBrand = Brand & { since: string };
 type DemoInvoice = InvoiceRow & { deal_id: string; date: string; sent_at: string | null; gst_paise: number; paid_on: string | null };
@@ -61,6 +61,8 @@ function make() {
     deal("d-mama-old", "b-mamaearth", "Onion shampoo · 1 Reel", 35000, "payment_received", -90, { status: "archived", archived_at: addDays(todayIST(), -40) + "T10:00:00Z" }),
     deal("d-lens-old", "b-lenskart", "Monsoon Reel", 25000, "payment_received", -75, { status: "archived", archived_at: addDays(todayIST(), -16) + "T10:00:00Z" }),
     deal("d-truth-old", "b-wholetruth", "Peanut butter Reel", 22000, "payment_received", -55, { status: "archived", archived_at: addDays(todayIST(), -10) + "T10:00:00Z" }),
+    deal("d-boat-cancel", "b-boat", "Rockerz Story", 12000, "finalised", -45, { status: "cancelled", archived_at: addDays(todayIST(), -30) + "T10:00:00Z" }),
+    deal("d-nykaa-old", "b-nykaa", "Summer glow Reel", 30000, "payment_received", -380, { status: "archived", archived_at: addDays(todayIST(), -300) + "T10:00:00Z" }),
   ];
 
   const today = () => todayIST();
@@ -128,6 +130,7 @@ function make() {
     inv("i-truth-old", "d-truth-old", 3, 22000, -28, paid(22000, on(-10))),
     inv("i-older-1", "d-mama-old", 5, 48000, -150, paid(48000, on(-128))),
     inv("i-older-2", "d-lens-old", 7, 30000, -110, paid(30000, on(-95))),
+    inv("i-nykaa-old", "d-nykaa-old", 1, 30000, -345, paid(30000, on(-300))),
   ];
 
   const notes: Note[] = [
@@ -285,10 +288,15 @@ export function brandPage(id: string) {
 }
 
 export function archiveRows(): ArchiveRow[] {
-  const { deals } = demoData();
+  const { deals, invoices } = demoData();
   return deals
-    .filter((d) => d.status === "archived")
-    .map((d) => ({ id: d.id, brand: brandName(d.brand_id), title: d.title, value: d.value_paise, stage: "", status: d.status, at: d.archived_at }));
+    .filter((d) => d.status !== "active")
+    .sort((x, y) => (y.archived_at ?? "").localeCompare(x.archived_at ?? ""))
+    .map((d) => {
+      const mine = invoices.filter((i) => i.deal_id === d.id);
+      const onTime = paidOnTime(mine, mine.filter((i) => i.paid_on).map((i) => ({ invoice_id: i.id, received_on: i.paid_on! })));
+      return { id: d.id, brand: brandName(d.brand_id), title: d.title, value: d.value_paise, stage: "", status: d.status, at: d.archived_at, onTime };
+    });
 }
 
 /** Invoices that can take a payment, for the "Mark paid" sheet. */
