@@ -12,6 +12,8 @@ export const btnDark = `${btn} bg-ink text-cream`;
 export const btnLight = `${btn} border border-line bg-paper`;
 export const card = "rounded-3xl border border-line bg-paper p-4 lg:p-5";
 
+export const WRITE_FAILED = "kolabo:write-failed";
+
 export function useT() {
   const { lang } = useLang();
   return { t: appCopy[lang], lang, locale: lang === "hi" ? "hi-IN" : "en-IN" };
@@ -28,7 +30,11 @@ export function useRun() {
       setError(null);
       try {
         const r = await fn();
-        if (!r.ok) return setError(errText(t, r.error));
+        if (!r.ok) {
+          // the trial provider (components/app/trial.tsx) opens the pay-up popup when the trial is the reason
+          window.dispatchEvent(new CustomEvent(WRITE_FAILED, { detail: r.error }));
+          return setError(errText(t, r.error));
+        }
         if (after) after(r);
         else router.refresh();
       } catch (e) {
@@ -90,7 +96,7 @@ export function Field({ label, value, onCommit, type = "text", multiline = false
 }
 
 export function Chip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "good" | "warn" | "bad" | "dark" }) {
-  const tones = { plain: "bg-ink/5", good: "bg-mint/15", warn: "bg-marigold/25", bad: "bg-late-soft text-late", dark: "bg-ink text-cream" };
+  const tones = { plain: "bg-ink/5", good: "bg-paid-soft text-paid", warn: "bg-accent-soft text-ink", bad: "bg-late-soft text-late", dark: "bg-ink text-cream" };
   return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
 }
 

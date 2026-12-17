@@ -9,7 +9,9 @@ import { LangToggle, Logo } from "../landing/nav";
 import { authCopy } from "../auth/copy";
 import { useT } from "../ui";
 import { ThemeToggle } from "../theme-toggle";
+import type { Plan } from "@/lib/app/plans";
 import { registerPwa } from "./pwa";
+import { TrialEndedBanner, TrialPill, TrialProvider } from "./trial";
 
 const I = {
   pipeline: "M4 5h16M4 12h16M4 19h10",
@@ -39,7 +41,7 @@ const TABS = [
 const FOCUSED = ["/app/onboarding", "/app/deals/new"];
 const isFocused = (p: string) => FOCUSED.includes(p) || /^\/app\/deals\/[^/]+\/(contract|invoice)$/.test(p);
 
-export function AppShell({ savedLocale, unread, children }: { savedLocale: "en" | "hi"; unread: number; children: React.ReactNode }) {
+export function AppShell({ savedLocale, unread, plan, enforced, children }: { savedLocale: "en" | "hi"; unread: number; plan: Plan; enforced: boolean; children: React.ReactNode }) {
   const { t, lang } = useT();
   const path = usePathname();
   const onboarding = path === "/app/onboarding";
@@ -53,10 +55,11 @@ export function AppShell({ savedLocale, unread, children }: { savedLocale: "en" 
   }, [lang, savedLocale, onboarding]);
 
   return (
+    <TrialProvider plan={plan} enforced={enforced}>
     <div className={onboarding ? "" : "lg:pl-64"}>
       {!onboarding && (
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-paper px-4 py-6 lg:flex">
-          <Link href="/app" className="px-3"><Logo /></Link>
+          <div className="flex flex-wrap items-center gap-x-2 px-3"><Link href="/app"><Logo /></Link><TrialPill /></div>
           <Link href="/app/deals/new" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-coral font-bold text-on-primary">
             <span aria-hidden className="text-xl leading-none">+</span> {t.pipeline.add}
           </Link>
@@ -77,7 +80,16 @@ export function AppShell({ savedLocale, unread, children }: { savedLocale: "en" 
         </aside>
       )}
 
-      <main className={`mx-auto w-full max-w-md px-5 pt-5 ${tabs ? "pb-32" : "pb-10"} lg:max-w-6xl lg:px-10 lg:pt-8 lg:pb-12`}>{children}</main>
+      <main className={`mx-auto w-full max-w-md px-5 pt-3 ${tabs ? "pb-32" : "pb-10"} lg:max-w-6xl lg:px-10 lg:pt-8 lg:pb-12`}>
+        {!onboarding && (
+          <div className="mb-2 flex items-center justify-between gap-2 lg:hidden">
+            <Link href="/app" className="flex min-h-11 items-center"><Logo /></Link>
+            <TrialPill />
+          </div>
+        )}
+        <TrialEndedBanner />
+        {children}
+      </main>
 
       {tabs && !onboarding && (
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
@@ -98,6 +110,7 @@ export function AppShell({ savedLocale, unread, children }: { savedLocale: "en" 
         </nav>
       )}
     </div>
+    </TrialProvider>
   );
 }
 

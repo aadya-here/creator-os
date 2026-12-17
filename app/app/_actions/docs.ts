@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { dealFor, invoiceDoc, isToken, loadStages, logEvent, resolveGate } from "@/lib/app/data";
-import { addDays, financialYear, todayIST } from "@/lib/app/dates";
+import { addDays, todayIST } from "@/lib/app/dates";
 import { UPI_ID, totals, type LineItem } from "@/lib/app/invoice";
 import { rupeesToPaise } from "@/lib/app/money";
 import { notify } from "@/lib/app/push";
+import { paywallEnforced } from "@/lib/app/plans";
 import { getViewer } from "@/lib/app/session";
 import type { Clauses } from "@/lib/app/contract";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -75,19 +76,6 @@ export async function deleteDraftInvoice(id: string): Promise<Res> {
   return data ? { ok: true } : fail("not_found");
 }
 
-/** Next number for this workspace and financial year. Compare-and-set, so two issues at once never share a number. */
-async function nextNumber(workspaceId: string, fy: string) {
-  const admin = createAdminClient();
-  await admin.from("invoice_counters").upsert({ workspace_id: workspaceId, financial_year: fy, last_number: 0 }, { onConflict: "workspace_id,financial_year", ignoreDuplicates: true });
-  for (let i = 0; i < 8; i++) {
-    const { data: row } = await admin.from("invoice_counters").select("last_number").eq("workspace_id", workspaceId).eq("financial_year", fy).single();
-    if (!row) break;
-    const { data: won } = await admin.from("invoice_counters").update({ last_number: row.last_number + 1 }).eq("workspace_id", workspaceId).eq("financial_year", fy).eq("last_number", row.last_number).select("last_number");
-    if (won?.length) return row.last_number + 1;
-  }
-  throw new Error("could not allocate invoice number");
-}
-
 /** Sends the invoice: gives it its number and moves the deal to "Invoice raised". */
 export async function issueInvoice(invoiceId: string): Promise<Res<{ token: string; number: string }>> {
   const v = await getViewer();
@@ -101,17 +89,14 @@ export async function issueInvoice(invoiceId: string): Promise<Res<{ token: stri
   if (!ws?.upi_id || !UPI_ID.test(ws.upi_id)) return fail("upi_required");
   if (!ws.legal_name && !v.profile.display_name) return fail("name_required");
 
-  const admin = createAdminClient();
-  const today = todayIST();
-  const fy = financialYear(today);
-  let seq: number;
-  try { seq = await nextNumber(inv.issuer_workspace_id, fy); } catch { return fail("server"); }
-  const number = `KOL/${fy}/${String(seq).padStart(4, "0")}`;
-  const { data: sent } = await admin.from("invoices").update({ number, status: "sent", sent_at: new Date().toISOString() }).eq("id", invoiceId).eq("status", "draft").select("id");
-  if (!sent?.length) return fail("already_sent");
-
-  const { data: uc } = await admin.from("usage_counters").select("count").eq("workspace_id", inv.issuer_workspace_id).eq("key", "invoices_issued").maybeSingle();
-  await admin.from("usage_counters").upsert({ workspace_id: inv.issuer_workspace_id, key: "invoices_issued", count: (uc?.count ?? 0) + 1 }, { onConflict: "workspace_id,key" }); // counted for a future free limit, never enforced
+  // Numbering, the free-invoice limit and "sent" happen in one database transaction (issue_invoice).
+  const { data: issued, error: issueError } = await createAdminClient().rpc("issue_invoice", { p_invoice: invoiceId, p_enforce: paywallEnforced() });
+  if (issueError) {
+    const known = ["trial_exhausted", "trial_ended", "already_sent", "not_found"].find((k) => issueError.message.includes(k));
+    if (!known) console.error("[invoice] issue:", issueError.message);
+    return fail(known ?? "server");
+  }
+  const number = (issued as { number: string }).number;
 
   const deal = await dealFor(v, inv.deal_id);
   if (deal) {

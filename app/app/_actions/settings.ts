@@ -34,6 +34,16 @@ export async function saveBusiness(b: Business): Promise<Res> {
   return error ? fail("server") : { ok: true };
 }
 
+/** Just the UPI ID, for the invoice builder (saving the whole form there would clear bank details). */
+export async function saveUpi(upiId: string): Promise<Res> {
+  const v = await getViewer();
+  if (!v) return fail("server");
+  const upi = clip(upiId, 100);
+  if (!UPI_ID.test(upi)) return fail("bad_upi");
+  const { error } = await v.supabase.from("workspaces").update({ upi_id: upi }).eq("id", v.workspaceId);
+  return error ? fail("server") : { ok: true };
+}
+
 export async function uploadLogo(form: FormData): Promise<Res & { url?: string }> {
   const v = await getViewer();
   const file = form.get("logo");

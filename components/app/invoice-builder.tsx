@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deleteDraftInvoice, issueInvoice, saveInvoiceDraft } from "@/app/app/_actions/docs";
-import { saveBusiness } from "@/app/app/_actions/settings";
+import { useTrial } from "./trial";
+import { saveUpi } from "@/app/app/_actions/settings";
 import { GST_RATE, TDS_RATES, totals, UPI_ID, type LineItem } from "@/lib/app/invoice";
 import type { InvoiceData } from "@/lib/app/invoice-data";
 import { formatPaise, groupDigits, rupeesToPaise } from "@/lib/app/money";
@@ -48,13 +49,19 @@ export function InvoiceBuilder(p: {
   const input_ = { id, date, dueDate: due, lines: parsed, gstOn, tdsPct: tds };
   const save = () => run(() => saveInvoiceDraft(p.dealId, input_), (r) => { setId((r as { id: string }).id); router.refresh(); });
 
+  const trial = useTrial();
   const send = () => {
     if (!UPI_ID.test(upi)) return setUpiErr(k.upiNeeded);
     if (!phoneOk) return;
     setUpiErr(null);
+    // Over the free limit: show the pay-up popup first; "Continue for now" sends anyway while payments aren't live.
+    if (trial?.state.type === "invoices" && trial.state.over) return trial.payUp(issue);
+    issue();
+  };
+  const issue = () =>
     run(async () => {
       if (upi !== p.business.upi_id) {
-        const b = await saveBusiness({ legal_name: p.business.legal_name, address: p.business.address, gstin: p.business.gstin, pan_last4: "", upi_id: upi, bank_name: "", bank_account: "", bank_ifsc: "" });
+        const b = await saveUpi(upi);
         if (!b.ok) return b;
       }
       const s = await saveInvoiceDraft(p.dealId, input_);
@@ -64,7 +71,6 @@ export function InvoiceBuilder(p: {
       await shareDoc({ title: r.number.replaceAll("/", "-"), text: k.shareText(p.previewBase.creator, formatPaise(sum.total - sum.tds)), url: `${location.origin}/i/${r.token}`, pdfUrl: `/api/pdf/invoice/${r.token}`, phone: p.brandPhone });
       return r;
     }, () => router.replace(`/app/deals/${p.dealId}`));
-  };
 
   const preview: InvoiceData = {
     number: ex?.data.number ?? null, status: "draft", date, due_date: due || null, lines: parsed.filter((l) => l.description.trim() && l.amount_paise > 0),
@@ -77,6 +83,9 @@ export function InvoiceBuilder(p: {
       <div className="space-y-5">
         <Link href={`/app/deals/${p.dealId}`} className="inline-flex min-h-11 items-center font-semibold text-ink-soft">← {t.common.back}</Link>
         <h1 className="font-display text-3xl font-extrabold">{k.title}</h1>
+        {trial?.state.type === "invoices" && !ex?.data.number && (
+          <p className="-mt-3 text-sm font-semibold text-ink-soft">{t.trial.invoiceOf(Math.min(trial.state.used + 1, trial.state.limit + 1), trial.state.limit)}</p>
+        )}
 
         {locked ? (
           <section className={card}>

@@ -2,9 +2,40 @@
 
 import { redirect } from "next/navigation";
 import { rupeesToPaise } from "@/lib/app/money";
-import { getViewer } from "@/lib/app/session";
+import { KINDS, type Kind } from "@/lib/app/plans";
+import { getAccount, getViewer } from "@/lib/app/session";
 
 // Server actions can be called directly by anyone, so each one checks the session and validates its input.
+
+/** Onboarding step 0: creates the person's workspace for the role they picked. */
+export async function chooseRole(kind: string): Promise<{ ok: boolean }> {
+  const a = await getAccount();
+  if (!a || !KINDS.includes(kind as Kind)) return { ok: false };
+  if (a.workspaceId) return { ok: true }; // already has one; onboarding carries on with it
+  const { error } = await a.supabase.rpc("create_workspace", { p_kind: kind });
+  if (error) console.error("[onboarding] create_workspace:", error.message);
+  return { ok: !error };
+}
+
+const BUDGETS = ["under_1l", "1l_5l", "5l_20l", "over_20l"];
+
+/** Business sign-up: saves who to call, finishes onboarding and lands on the "we'll call you" home. */
+export async function saveBusinessLead(input: { company: string; website: string; budget: string; phone: string; locale: string }): Promise<{ ok: boolean; error?: string }> {
+  const v = await getViewer();
+  if (!v || v.plan.kind !== "business") return { ok: false, error: "server" };
+  const company = String(input?.company ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
+  if (!company) return { ok: false, error: "company" };
+  const website = String(input?.website ?? "").trim().slice(0, 200) || null;
+  const budget = BUDGETS.includes(input?.budget) ? input.budget : null;
+  const digits = String(input?.phone ?? "").replace(/\D/g, "").slice(-10);
+  if (digits.length !== 10 || !/^[6-9]/.test(digits)) return { ok: false, error: "invalid_phone" };
+  const row = { workspace_id: v.workspaceId, company, website, budget_band: budget, phone: `+91${digits}` };
+  const { error } = await v.supabase.from("business_leads").upsert(row, { onConflict: "workspace_id" });
+  if (error) return { ok: false, error: "server" };
+  await v.supabase.from("workspaces").update({ name: company }).eq("id", v.workspaceId);
+  await v.supabase.from("profiles").update({ preferred_locale: input?.locale === "hi" ? "hi" : "en", onboarded_at: new Date().toISOString() }).eq("user_id", v.userId);
+  redirect("/app");
+}
 
 export async function saveLocale(locale: string) {
   const v = await getViewer();

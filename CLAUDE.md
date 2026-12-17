@@ -20,6 +20,9 @@ Product: `PRD-v1-launch.md`. What to build now: `docs/creator-build-plan.md` (cr
 - App strings live in `lib/app/copy.ts` (en + hi). No accounting jargon.
 - Animate only transform and opacity; 44px minimum tap targets.
 
-## Scope decisions (15 Dec 2026)
-No paid tiers or Razorpay, no WhatsApp messages sent by Kolabo (share links are fine), INR only,
-contract acceptance method undecided. Agencies are out of scope; keep `billed_by` and `deal_access`.
+## Scope decisions (15 Dec 2026, updated 18 Dec)
+INR only, no WhatsApp messages sent by Kolabo (share links are fine), contract acceptance method undecided.
+Roles: creator, agency, business (`workspaces.kind`). Trials: creator 10 free invoices (forever-free otherwise),
+agency and business 15 days, then read-only + pay-up popup. Payments (Razorpay → `entitlements`) come next;
+until then `PAYWALL_ENFORCED` stays off. Business v1 = demo + "we'll call you". Rules: `docs/remaining-work.md`.
+Agency roster features (PRD §7) are still to come; keep `billed_by` and `deal_access`.

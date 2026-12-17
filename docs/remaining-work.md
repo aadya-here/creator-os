@@ -24,6 +24,7 @@
 | D13 | No Pro gating until payments ship; the only limit is 10 free invoices. | User |
 | D14 | No new language now: keep `en` + `hi`, and the picker shows two options. | User |
 | D15 | Build "Block a shoot day" on the calendar. | User |
+| D17 | Agency sign-up in v1 gets the creator app (pipeline, deals, contracts, invoices) for its own deals, with the 15-day trial and no invoice limit. Roster features (PRD §7) come later. *(Engineering call, 18 Dec: there was no other agency app to land on.)* | Claude |
 | D16 | A creator linked to an agency still uses their own 10 free invoices for personal deals. Agency-billed deals don't count, because creator and agency use and flows differ. | User, 18 Dec |
 
 **These change earlier decisions and the docs must say so** (done in the same change as the code):
@@ -183,6 +184,13 @@ This also removes the optimistic-retry loop in `nextNumber`.
 
 ---
 
+## 6a. Deploying (order matters)
+1. Apply `supabase/migrations/20261218000000_roles_trials.sql` to the Supabase project **before** deploying the code. `/app` calls `workspace_status` and `create_workspace`, which don't exist until the migration runs.
+2. Deploy. Existing accounts already have a creator workspace and keep working; new sign-ups pick a role.
+3. Leave `PAYWALL_ENFORCED` unset until Razorpay is live.
+
+Tested in PGlite (`pnpm test`): roles, trials, read-only after expiry, invoice numbering + limit, voids and agency-billed deals, new-table RLS. Not testable there: two `issue_invoice` calls at the same instant (PGlite has one connection); the `for update` lock on the workspace row is what serialises them.
+
 ## 7. Build order
 
 | # | Ships | Size | Depends on |
@@ -190,8 +198,8 @@ This also removes the optimistic-retry loop in `nextNumber`.
 | 1 | ✅ Theme finish: toggle, call-site audit, documents forced light, palette for PDF | S | — |
 | 2 | Responsive pass on existing screens | M | 1 |
 | 3 | `ActionsProvider` refactor (no behaviour change) | S | — |
-| 4 | Migration + RLS tests + `getViewer` / role onboarding + atomic `issue_invoice` | M | — |
-| 5 | Trial pill + pay-up popup (flag off) | S | 4 |
+| 4 | ✅ Migration + RLS tests + `getViewer` / role onboarding + atomic `issue_invoice` | M | — |
+| 5 | ✅ Trial pill + pay-up popup (flag off) | S | 4 |
 | 6 | PDF flow gaps: deliverable revisions, board view, brand filters, archive filters, tax summary + CSV | M | 1, 4 |
 | 7 | `/demo` creator | M | 3 |
 | 8 | `/demo` agency + business (fixture-only screens) | M | 3 |
