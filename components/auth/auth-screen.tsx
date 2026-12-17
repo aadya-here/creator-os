@@ -37,7 +37,7 @@ export function AuthScreen({ variant, next, error }: { variant: "signin" | "sign
       <m.main initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="mx-auto mt-12 w-full max-w-md flex-1">
         <h1 className="font-display text-4xl font-extrabold tracking-tight">{v.title}</h1>
         <p className="mt-2 text-lg text-ink-soft">{v.sub}</p>
-        {error && <p role="alert" className="mt-4 rounded-xl bg-coral/10 px-4 py-3 text-sm font-semibold text-coral">{t.errors[error] ?? t.errors.server_error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-xl bg-late-soft px-4 py-3 text-sm font-semibold text-late">{t.errors[error] ?? t.errors.server_error}</p>}
 
         <m.button whileTap={{ scale: 0.97 }} onClick={google} disabled={googleBusy} className="mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border-2 border-line bg-paper text-base font-semibold disabled:opacity-60">
           <svg viewBox="0 0 48 48" className="size-5" aria-hidden>

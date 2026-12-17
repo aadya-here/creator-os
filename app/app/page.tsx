@@ -1,24 +1,24 @@
 import { redirect } from "next/navigation";
-import { AppHome } from "@/components/auth/app-home";
-import { Providers } from "@/components/landing/providers";
-import { ensureProfile } from "@/lib/auth/phone";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { Pipeline, type BoardDeal } from "@/components/app/pipeline";
+import { loadStages } from "@/lib/app/data";
+import { getViewer } from "@/lib/app/session";
 
-export const metadata = { title: "Kolabo", robots: { index: false } };
+export default async function PipelinePage({ searchParams }: { searchParams: Promise<{ added?: string }> }) {
+  const viewer = await getViewer();
+  if (!viewer) return null;
+  if (!viewer.profile.onboarded_at) redirect("/app/onboarding");
 
-/** Placeholder signed-in home until the pipeline (M1) exists. */
-export default async function AppPage() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect("/login?next=/app");
+  const { data, error } = await viewer.supabase
+    .from("deal_board")
+    .select("id, brand_name, value_paise, stage_id, stage_key, stage_name, stage_position, deliverables_total, deliverables_approved, next_due_date, missing_info")
+    .eq("owner_workspace_id", viewer.workspaceId)
+    .eq("status", "active")
+    .order("stage_position")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`pipeline: ${error.message}`);
 
-  await ensureProfile(createAdminClient(), data.user);
-  const { data: profile } = await supabase.from("profiles").select("display_name, phone").eq("user_id", data.user.id).maybeSingle();
-
-  return (
-    <Providers>
-      <AppHome name={profile?.display_name?.split(" ")[0] ?? ""} phone={profile?.phone ?? null} />
-    </Providers>
-  );
+  const stages = await loadStages(viewer.supabase, viewer.workspaceId);
+  const unread = (await viewer.supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null)).count ?? 0;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  return <Pipeline deals={data as BoardDeal[]} stages={stages} today={today} added={(await searchParams).added} unread={unread} />;
 }

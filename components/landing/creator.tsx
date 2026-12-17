@@ -27,7 +27,7 @@ export function Pain() {
           <p className="mt-6 hidden text-lg leading-relaxed text-ink-soft md:block">{p.punch}</p>
         </Reveal>
 
-        <div className="rounded-[1.75rem] bg-[#ece3d6] p-3 sm:p-4">
+        <div data-theme="light" className="rounded-[1.75rem] bg-[#ece3d6] p-3 sm:p-4">
           {p.chats.map((c, i) => (
             <m.div
               key={i}
@@ -130,7 +130,7 @@ export function DealFlow() {
             <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-paper p-4 shadow-[0_30px_60px_-30px_rgba(23,19,14,0.4)]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="grid size-10 place-items-center rounded-xl bg-rani font-bold text-white">G</div>
+                  <div className="grid size-10 place-items-center rounded-xl bg-rani font-bold text-on-status">G</div>
                   <div>
                     <p className="font-bold">Glow Theory</p>
                     <p className="text-xs text-ink-soft">{t.phone.deliverables}</p>
@@ -161,7 +161,7 @@ export function DealFlow() {
                       )}
                       <span
                         className={`relative z-10 grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold transition-colors duration-300 ${
-                          done ? "bg-mint text-white" : current ? "bg-coral text-white" : "border-2 border-line bg-paper"
+                          done ? "bg-mint text-on-primary" : current ? "bg-coral text-on-primary" : "border-2 border-line bg-paper"
                         }`}
                       >
                         {done ? "✓" : current ? "•" : ""}
@@ -192,6 +192,7 @@ export function DealFlow() {
                       initial={{ y: 60, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: 60, opacity: 0 }}
+                      data-theme="light"
                       className="absolute inset-0 flex items-center gap-2.5 rounded-2xl bg-[#d9fdd3] p-3 shadow-lg"
                     >
                       <WhatsAppIcon className="size-6 text-[#25d366]" />
@@ -205,7 +206,7 @@ export function DealFlow() {
                       animate={{ y: 0, opacity: 1, scale: 1 }}
                       exit={{ y: 60, opacity: 0 }}
                       transition={{ type: "spring", stiffness: 300, damping: 18 }}
-                      className="absolute inset-0 flex items-center justify-between rounded-2xl bg-mint p-3.5 text-white shadow-lg"
+                      className="absolute inset-0 flex items-center justify-between rounded-2xl bg-mint p-3.5 text-on-status shadow-lg"
                     >
                       <span className="font-display text-lg font-extrabold">🎉 {f.toast}</span>
                       <span className="font-display text-lg font-extrabold">₹45,000</span>
@@ -238,7 +239,7 @@ export function Portfolio() {
   const p = t.portfolio;
   return (
     <section className="px-3 py-6">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 overflow-hidden rounded-[2.25rem] bg-ink px-5 py-14 text-cream md:grid-cols-2 md:px-14 md:py-20">
+      <div data-theme="light" className="mx-auto grid max-w-6xl items-center gap-10 overflow-hidden rounded-[2.25rem] bg-ink px-5 py-14 text-cream md:grid-cols-2 md:px-14 md:py-20">
         <Reveal>
           <Eyebrow className="text-marigold">{p.eyebrow}</Eyebrow>
           <H2>{p.title}</H2>
@@ -308,7 +309,7 @@ export function CreatorPricing() {
         </Reveal>
 
         <Reveal delay={0.08}>
-          <div className="relative h-full rounded-[1.75rem] bg-ink p-6 text-cream">
+          <div data-theme="light" className="relative h-full rounded-[1.75rem] bg-ink p-6 text-cream">
             {/* rotating stamp */}
             <div className="absolute -top-8 -right-2 size-24 md:-right-8">
               <svg viewBox="0 0 100 100" className="size-full animate-[spin_18s_linear_infinite] motion-reduce:animate-none">

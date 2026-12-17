@@ -29,8 +29,6 @@ const en = {
     network: "No internet? Check your connection and try again.",
   } as Record<string, string>,
   app: {
-    hi: (n: string) => `Namaste${n ? `, ${n}` : ""} 👋`,
-    soon: "Your deal pipeline is being built. You're in early. We'll WhatsApp you the moment it's ready.",
     linkTitle: "Add your mobile number",
     linkBody: "Needed before your first invoice, and lets you sign in with just your phone.",
     linkLater: "Later",
@@ -70,8 +68,6 @@ const hi: AuthCopy = {
     network: "Internet nahi hai? Connection check karke phir try karo.",
   },
   app: {
-    hi: (n: string) => `Namaste${n ? `, ${n}` : ""} 👋`,
-    soon: "Aapki deal pipeline ban rahi hai. Aap early ho. Ready hote hi WhatsApp karenge.",
     linkTitle: "Apna mobile number jodo",
     linkBody: "Pehle invoice se pehle zaroori hai, aur phir sirf phone se sign in kar paoge.",
     linkLater: "Baad mein",

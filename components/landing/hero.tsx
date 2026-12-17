@@ -204,7 +204,7 @@ function FloatChip({
   );
 }
 
-const STAGE_COLORS = ["#a39686", "#3b2bd6", "#e6337a", "#ff5a36", "#ffb11f", "#12b886", "#3b2bd6", "#12b886"];
+const STAGE_COLORS = ["#5e6680", "#2b4ba8", "#b3362f", "#0c1736", "#18295c", "#1c7a50", "#2b4ba8", "#1c7a50"];
 
 /** Auto-playing pipeline inside a phone frame. Pauses when off-screen to save battery. */
 function Phone() {
@@ -225,7 +225,7 @@ function Phone() {
   return (
     <div
       ref={ref}
-      className="relative rounded-[2.75rem] border-[10px] border-ink bg-ink shadow-[0_50px_80px_-30px_rgba(23,19,14,0.55),0_30px_40px_-30px_rgba(255,90,54,0.5)]"
+      data-theme="light" className="relative rounded-[2.75rem] border-[10px] border-ink bg-ink shadow-[0_50px_80px_-30px_rgba(23,19,14,0.55),0_30px_40px_-30px_rgba(255,90,54,0.5)]"
     >
       <div className="relative h-[560px] overflow-hidden rounded-[2.1rem] bg-cream">
         {/* notch */}
@@ -267,7 +267,7 @@ function Phone() {
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="grid size-9 place-items-center rounded-xl bg-rani text-sm font-bold text-white">G</div>
+                <div className="grid size-9 place-items-center rounded-xl bg-rani text-sm font-bold text-on-status">G</div>
                 <div>
                   <p className="text-sm font-bold">Glow Theory</p>
                   <p className="text-[11px] text-ink-soft">{t.phone.deliverables}</p>
@@ -309,7 +309,7 @@ function Phone() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 grid place-items-center bg-mint/95 text-white"
+                  className="absolute inset-0 grid place-items-center bg-mint/95 text-on-status"
                 >
                   <m.div initial={{ scale: 0.5 }} animate={{ scale: 1 }} className="text-center">
                     <p className="text-2xl">🎉</p>

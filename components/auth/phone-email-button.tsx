@@ -95,7 +95,7 @@ export function PhoneEmailButton({
   };
 
   if (!CLIENT_ID) {
-    return <p className="rounded-xl bg-marigold/20 px-4 py-3 text-sm font-semibold text-[#8a5a00]">{t.notConfigured}</p>;
+    return <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm font-semibold text-ink">{t.notConfigured}</p>;
   }
 
   return (
@@ -152,7 +152,7 @@ export function PhoneEmailButton({
       </AnimatePresence>
       <AnimatePresence>
         {error && (
-          <m.p role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 text-sm font-semibold text-coral">
+          <m.p role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 text-sm font-semibold text-late">
             {error}
           </m.p>
         )}

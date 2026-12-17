@@ -60,13 +60,21 @@ function writeMode(m: Mode) {
   modeListeners.forEach((l) => l());
 }
 
-export function Providers({ children, defaultLang = "en" }: { children: React.ReactNode; defaultLang?: Lang }) {
+export function Providers({
+  children,
+  defaultLang = "en",
+  preferDefault = false, // signed-in app: the saved profile language beats the browser's
+}: {
+  children: React.ReactNode;
+  defaultLang?: Lang;
+  preferDefault?: boolean;
+}) {
   const readLang = useCallback((): Lang => {
     const saved = localStorage.getItem(LANG_KEY);
     if (saved === "en" || saved === "hi") return saved;
-    if (defaultLang === "hi") return "hi";
+    if (preferDefault || defaultLang === "hi") return defaultLang;
     return navigator.languages?.some((l) => l.toLowerCase().startsWith("hi")) ? "hi" : "en";
-  }, [defaultLang]);
+  }, [defaultLang, preferDefault]);
 
   const lang = useSyncExternalStore(subscribeLang, readLang, () => defaultLang);
   const mode = useSyncExternalStore(subscribeMode, readMode, () => "creator" as Mode);

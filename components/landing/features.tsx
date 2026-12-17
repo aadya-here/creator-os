@@ -8,11 +8,11 @@ import { useLang } from "./providers";
 import { Reveal } from "./reveal";
 
 const THEMES = [
-  { bg: "bg-marigold", text: "text-ink", sub: "text-ink/70" },
-  { bg: "bg-rani", text: "text-white", sub: "text-white/80" },
-  { bg: "bg-indigo", text: "text-white", sub: "text-white/75" },
-  { bg: "bg-coral", text: "text-white", sub: "text-white/85" },
-  { bg: "bg-mint", text: "text-ink", sub: "text-ink/70" },
+  { bg: "bg-marigold", text: "text-on-accent", sub: "text-on-accent/70" },
+  { bg: "bg-rani", text: "text-on-status", sub: "text-on-status/80" },
+  { bg: "bg-indigo", text: "text-on-status", sub: "text-on-status/75" },
+  { bg: "bg-coral", text: "text-on-primary", sub: "text-on-primary/85" },
+  { bg: "bg-mint", text: "text-on-status", sub: "text-on-status/80" },
   { bg: "bg-ink", text: "text-cream", sub: "text-cream/70" },
 ];
 
@@ -139,9 +139,9 @@ function Visual({ i }: { i: number }) {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ delay: 0.45, type: "spring", stiffness: 320, damping: 20 }}
-          className="relative -mt-2 ml-6 flex items-center gap-2.5 rounded-2xl bg-ink p-3 text-cream shadow-xl"
+          data-theme="light" className="relative -mt-2 ml-6 flex items-center gap-2.5 rounded-2xl bg-ink p-3 text-cream shadow-xl"
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-marigold text-base">⏰</span>
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-marigold text-base text-on-accent">⏰</span>
           <div>
             <p className="text-[10px] font-bold text-cream/60 uppercase">{u.tomorrow}</p>
             <p className="text-[13px] font-semibold">{u.reminder}</p>
@@ -180,10 +180,10 @@ function Visual({ i }: { i: number }) {
   /* 4 · Invoice: the WhatsApp share with GST invoice + UPI */
   if (i === 3)
     return (
-      <m.div {...pop} className="w-full max-w-[310px] rounded-2xl bg-[#e7ddd3] p-3">
+      <m.div {...pop} data-theme="light" className="w-full max-w-[310px] rounded-2xl bg-[#e7ddd3] p-3">
         <div className="ml-auto w-[90%] rounded-2xl rounded-tr-sm bg-[#d9fdd3] p-2.5 text-ink shadow-sm">
           <div className="flex items-center gap-2 rounded-xl bg-white/70 p-2">
-            <span className="grid size-9 place-items-center rounded-lg bg-coral text-[10px] font-bold text-white">PDF</span>
+            <span className="grid size-9 place-items-center rounded-lg bg-coral text-[10px] font-bold text-on-primary">PDF</span>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold">KOL/2026-27/0012</p>
               <p className="text-[10px] text-ink-soft">₹39,500 · GST 18% · TDS 10%</p>
@@ -209,7 +209,7 @@ function Visual({ i }: { i: number }) {
     return (
       <div className="w-full max-w-[310px] space-y-2">
         {[
-          { b: "Glow Theory", v: "₹45,000", s: u.paid, c: "bg-mint/15 text-[#0b7a59]" },
+          { b: "Glow Theory", v: "₹45,000", s: u.paid, c: "bg-mint/15 text-paid" },
           { b: "Nila Home", v: "₹39,500", s: u.viewed, c: "bg-indigo/10 text-indigo" },
           { b: "Masala Co.", v: "₹18,500", s: u.late, c: "bg-coral/15 text-coral", nudge: true },
         ].map((r, k) => (

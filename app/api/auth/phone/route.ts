@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { e164, ensureProfile, findOrCreatePhoneUser, isPhoneOnlyAccount, normalizeMobile, safeNext } from "@/lib/auth/phone";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { removeEmptyWorkspaces } from "@/lib/auth/workspaces";
 
 /**
  * phone.email "Sign in with Phone": their widget verifies the number by SMS, then hands the browser a
@@ -65,8 +66,9 @@ export async function POST(req: Request) {
     if (owner && owner.user_id !== userId) {
       // Already on another account. If that account is an empty phone-only one (made by signing in
       // with this same number), the person has just proved they own it: fold it into this account.
-      // NOTE: once deals exist, move that account's data across here before deleting it.
+      // Never delete an account that has deals.
       if (!(await isPhoneOnlyAccount(admin, owner.user_id))) return fail("phone_taken", 409);
+      if (!(await removeEmptyWorkspaces(admin, owner.user_id))) return fail("phone_taken", 409);
       const { error: delError } = await admin.auth.admin.deleteUser(owner.user_id);
       if (delError) return fail("server_error", 500);
     }

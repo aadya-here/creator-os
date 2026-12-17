@@ -83,7 +83,7 @@ export function ModeToggle({ id, size = "md", scrollOnChange = false }: { id: st
             )}
             {t.nav.modes[md]}
             {md === "brand" && (
-              <span className={`rounded-full px-1.5 py-px text-[9px] leading-tight font-bold uppercase ${active ? "bg-marigold text-ink" : "bg-marigold/30 text-[#8a5a00]"}`}>
+              <span className={`rounded-full px-1.5 py-px text-[9px] leading-tight font-bold uppercase ${active ? "bg-marigold text-on-accent" : "bg-accent-soft text-ink"}`}>
                 {t.nav.soon}
               </span>
             )}
