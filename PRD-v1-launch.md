@@ -1,6 +1,6 @@
 # PRD — Kolabo v1 (launch build)
 
-**Scope:** Module 1 (creator workflow + portfolio) and Module 2 (agency workspace)
+**Scope:** Module 1 (creator workflow + portfolio), Module 2 (agency workspace), and a business (brand-side) role that is demo + "we'll call you" in v1 (§7b)
 **Status:** Ready for build · December 2026
 **Target:** MVP in creators' hands by late January 2027; agency workspace by end of February 2027
 **Owner:** Vivek (solo builder)
@@ -41,7 +41,7 @@ v1 wins on three things competitors don't do: it works in Hindi for creators wit
 | Deals reaching "Payment received" in-app | ≥ 40% of deals older than 60 days |
 
 ### Non-goals (v1)
-Brand accounts, hiring posts, discovery, barter deals, retainers, milestone invoicing, holding or moving money, automatic payment detection, AI features, native apps, languages beyond Hindi and English. See `CLAUDE.md` section 10.
+Brand accounts beyond the v1 business demo and call-back (§7b), hiring posts, discovery, barter deals, retainers, milestone invoicing, holding or moving money, automatic payment detection, AI features, native apps, languages beyond Hindi and English. See `CLAUDE.md` section 10.
 
 ## 4. Users
 
@@ -50,6 +50,7 @@ Brand accounts, hiring posts, discovery, barter deals, retainers, milestone invo
 | **Riya, regional creator** | 22–28, Hindi-first, 20k–200k followers, food/lifestyle, Jaipur. Phone only. 1–3 paid deals a month at ₹2k–15k. | Not forget deadlines; get paid on time; look professional to brands |
 | **Arjun, metro full-timer** | 25–32, English/Hinglish, 200k+ followers, 4–8 deals a month, has an editor. | One place for many parallel deals; GST/TDS handled; team access |
 | **Neha, talent manager** | Runs a 3-person agency managing 12 creators. Lives on WhatsApp. | One view of the roster's deals; commission tracking; look organised to brands |
+| **Kabir, D2C marketing lead** | Runs creator campaigns for a skincare brand, 10–30 creators a quarter. | See campaigns, approve drafts, pay creator invoices on time (v1: a demo and a call, §7b) |
 
 ## 5. Core concepts and data model
 
@@ -57,7 +58,7 @@ All tables use RLS. All access is through workspace membership. Money is integer
 
 ### Entities
 
-**workspaces** — `id, kind (creator | agency), name, slug, locale (hi | en), gstin?, pan_last4?, upi_id?, logo_url?, address?, created_at`
+**workspaces** — `id, kind (creator | agency | business), name, slug, locale (hi | en), gstin?, pan_last4?, upi_id?, logo_url?, address?, trial_ends_at? (agency and business), created_at`
 
 **workspace_members** — `workspace_id, user_id, role (owner | admin | member | viewer)`
 
@@ -185,10 +186,13 @@ Sections top to bottom: header (brand, value, stage, primary action for the curr
 - Creators can share the portfolio link with brands from day one.
 
 ### 6.10 Income dashboard
-- Free: this month's received money, money still to come (sent and unpaid invoices), pipeline value (active deals).
-- Pro: monthly chart, per-brand breakdown, financial-year summary for tax (GST collected, TDS deducted).
+- This month's received money, money still to come (sent and unpaid invoices), overdue, pipeline value (active deals), 6-month chart, per-brand breakdown.
+- Tax summary per financial year, by quarter: invoiced before GST, GST charged, TDS deducted, money received. "For your CA" downloads it as CSV (opens in Excel) or PDF.
+- Nothing here is gated by tier (decision D13, 18 Dec 2026): the only free-plan limit is 10 invoices.
 
-### 6.11 Upgrade and purchase
+### 6.11 Free limit, upgrade and purchase
+- Free plan: 10 issued invoices per creator, ever (voided ones count; invoices on agency-billed deals don't). The count shows next to the logo ("3 of 10 free invoices left") and in the invoice builder ("Invoice 8 of 10 free").
+- Issuing the 11th opens a pay-up popup (Starter ₹499 / Pro ₹999, one-time). Until Razorpay is live, `PAYWALL_ENFORCED` is off and the popup lets the creator continue.
 - Upgrade screen shows tiers in plain words: "Just started getting deals" (Starter), "Doing this seriously" (Pro), "Running it like a business" (Studio).
 - Payment via Razorpay (UPI first). On success, write `purchases` and `entitlements`; features unlock without reload.
 - Upgrading between tiers charges the difference.
@@ -233,9 +237,19 @@ Both modes are needed: Indian agencies do both today.
 
 ### 7.7 Agency billing
 - ₹2,000/month base + ₹299/month per active linked creator, ex-GST, charged monthly via Razorpay subscription.
-- 14-day setup period free; no free plan.
+- 15-day free trial from sign-up (shown next to the logo as "12 days left in trial"); no free plan. When it ends the workspace is read-only and a pay-up popup appears on any change.
 - Creators linked to a paying agency get unlimited invoicing for deals the agency manages; their own tier is unaffected and still applies to their personal deals.
 - If the agency stops paying: read-only for 30 days, then access to creators' deals is suspended (creators are unaffected).
+
+## 7b. Business (brand-side) role, v1
+
+"Business" means a D2C company or any company that runs creator campaigns. In v1:
+- Sign-up asks for company, website, monthly creator budget band and a mobile number, stored in `business_leads`, and the home screen says "we'll call you" with what happens next. Pricing is "talk to us".
+- `/demo/business` shows what's coming with sample data: campaigns with budget and posts live, creator drafts to approve, creator invoices to pay (net of TDS), and the creators the brand works with.
+- Workspaces of kind `business` get the same 15-day trial clock as agencies, for when the product opens up.
+
+## 7c. Public demo
+`/demo` lets anyone look around as a creator, agency or business with sample data and no sign-up. Anything that would save (or download) asks them to sign up instead; nothing is written. The login and sign-up screens link to it.
 
 ## 8. Permissions
 

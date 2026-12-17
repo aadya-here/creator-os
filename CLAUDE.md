@@ -26,3 +26,5 @@ Roles: creator, agency, business (`workspaces.kind`). Trials: creator 10 free in
 agency and business 15 days, then read-only + pay-up popup. Payments (Razorpay → `entitlements`) come next;
 until then `PAYWALL_ENFORCED` stays off. Business v1 = demo + "we'll call you". Rules: `docs/remaining-work.md`.
 Agency roster features (PRD §7) are still to come; keep `billed_by` and `deal_access`.
+Signed-out demo at `/demo` (sample data in `lib/demo/`): screens call server actions through `useActions()`
+(`components/app/actions.tsx`) so the demo can swap in stubs; a new action goes in `realActions` too.

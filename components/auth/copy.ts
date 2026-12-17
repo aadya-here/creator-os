@@ -14,6 +14,7 @@ const en = {
   verified: "Verified!",
   notConfigured: "Phone sign-in isn't set up yet (missing NEXT_PUBLIC_PHONE_EMAIL_CLIENT_ID).",
   terms: "By continuing you agree to Kolabo's Terms and Privacy Policy.",
+  demo: "Not ready to sign up? Look around with sample data",
   errors: {
     invalid: "We couldn't confirm that number. Please try again.",
     invalid_phone: "Enter a 10-digit mobile number",
@@ -53,6 +54,7 @@ const hi: AuthCopy = {
   verified: "Ho gaya!",
   notConfigured: "Phone sign-in abhi set up nahi hai (NEXT_PUBLIC_PHONE_EMAIL_CLIENT_ID missing).",
   terms: "Aage badh kar aap Kolabo ki Terms aur Privacy Policy maante ho.",
+  demo: "Abhi sign up nahi? Sample data ke saath dekho",
   errors: {
     invalid: "Number confirm nahi ho paya. Phir se try karo.",
     invalid_phone: "10 digit ka mobile number daalo",

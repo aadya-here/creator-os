@@ -59,6 +59,7 @@ export function AuthScreen({ variant, next, error }: { variant: "signin" | "sign
           {v.switch}{" "}
           <Link href={`/${variant === "signin" ? "signup" : "login"}${next !== "/app" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-ink underline underline-offset-4">{v.switchLink}</Link>
         </p>
+        {next === "/app" && <Link href="/demo" className="mt-2 flex min-h-11 items-center justify-center text-center text-[15px] font-semibold text-ink-soft underline underline-offset-4">{t.demo} →</Link>}
       </m.main>
       <p className="mx-auto mt-8 max-w-md text-center text-xs text-ink-soft">{t.terms}</p>
     </div>

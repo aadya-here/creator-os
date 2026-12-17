@@ -1,6 +1,6 @@
 # Kolabo: remaining work (theme, flows, demo, trials)
 
-**Written:** 18 Dec 2026 · **Status:** reviewed (engineering + product); step 1 done, step 2 next
+**Written:** 18 Dec 2026 · **Status:** steps 1–9 built and committed 18 Dec (see §10). Next: Razorpay (19 Dec).
 **Inputs:** `uiux/Kolabo — App UI v1.pdf` (28 screens: flows only, not visuals; `_oth.pdf` is byte-identical), the colour spec in chat, `Kolabo-web-screens.zip` (desktop layout reference), `PRD-v1-launch.md`, `docs/creator-build-plan.md`.
 
 ---
@@ -34,7 +34,7 @@
 
 ---
 
-## 1. Step 1: Theme ✅ done 18 Dec (uncommitted)
+## 1. Step 1: Theme ✅ done 18 Dec
 
 - `app/globals.css`: role variables for light (`:root, [data-theme="light"]`) and dark. `@theme inline` makes utilities read the variable on the element, so `data-theme="light"` on any element creates a **light island** inside dark mode. Old names (`cream`, `ink`, `coral`…) map to roles. New: `bg`, `surface`, `surface-2`, `primary`/`on-primary`, `accent`/`accent-soft`/`on-accent`, `paid|due|late(-soft)`, `on-status`, `navy-2`.
 - Fonts: Karla (body), Montserrat (display), Mukta (Devanagari fallback).
@@ -43,7 +43,7 @@
 - Call sites: errors and destructive actions use `late`; "today" and unread markers use `accent`; text on status fills uses `on-status`; off-palette Tailwind colours were removed; hex literals were replaced (only WhatsApp green and the Google logo remain).
 - PDFs: `lib/app/palette.ts` (hex, light) is used by `lib/app/pdf.tsx`.
 - Checked: lint + build pass; landing page screenshots in light and dark at 1280px; the landing diff is colour/`data-theme` only.
-- **Not checked:** signed-in `/app` screens in the browser (they need a login), and a formal AA contrast pass. Both are part of Step 2.
+- Signed-in screens were checked through the `/demo` copies, which render the same components (§10). AA pass done in Step 2.
 - Later (not blocking): rename the legacy class names to role names file by file.
 
 ## 2. Step 2: Responsive (desktop + mobile)
@@ -196,14 +196,14 @@ Tested in PGlite (`pnpm test`): roles, trials, read-only after expiry, invoice n
 | # | Ships | Size | Depends on |
 |---|---|---|---|
 | 1 | ✅ Theme finish: toggle, call-site audit, documents forced light, palette for PDF | S | — |
-| 2 | Responsive pass on existing screens | M | 1 |
-| 3 | `ActionsProvider` refactor (no behaviour change) | S | — |
+| 2 | ✅ Responsive pass on existing screens | M | 1 |
+| 3 | ✅ `ActionsProvider` refactor (no behaviour change) | S | — |
 | 4 | ✅ Migration + RLS tests + `getViewer` / role onboarding + atomic `issue_invoice` | M | — |
 | 5 | ✅ Trial pill + pay-up popup (flag off) | S | 4 |
-| 6 | PDF flow gaps: deliverable revisions, board view, brand filters, archive filters, tax summary + CSV | M | 1, 4 |
-| 7 | `/demo` creator | M | 3 |
-| 8 | `/demo` agency + business (fixture-only screens) | M | 3 |
-| 9 | Docs: CLAUDE.md scope, PRD (business role, 15-day agency trial), build plan | S | decisions |
+| 6 | ✅ PDF flow gaps: deliverable revisions, board view, brand filters, archive filters, tax summary + CSV | M | 1, 4 |
+| 7 | ✅ `/demo` creator | M | 3 |
+| 8 | ✅ `/demo` agency + business (fixture-only screens) | M | 3 |
+| 9 | ✅ Docs: CLAUDE.md scope, PRD (business role, 15-day agency trial), build plan | S | decisions |
 | — | 19 Dec: Razorpay → `entitlements`, flip `PAYWALL_ENFORCED` | — | 4, 5 |
 
 Each step ends with `pnpm lint && pnpm test && pnpm build`, then a commit. Nothing is pushed unless asked.
@@ -221,3 +221,31 @@ Each step ends with `pnpm lint && pnpm test && pnpm build`, then a commit. Nothi
 
 ## 9. Open questions
 None. All answered 18 Dec (D11–D16).
+
+---
+
+## 10. What was built (18 Dec) and how it was checked
+
+| Commit | What |
+|---|---|
+| `7853643` | Theme, fonts, dark mode |
+| `46e1aab` | Roles, trials, atomic invoice issuing (migration `20261218000000_roles_trials.sql`) |
+| `dbef36e` | Screens get server actions from a context (`useActions`) |
+| `2767a22` | `/demo` picker + creator, agency, business demos |
+| `5c76d77` | Revision log with the brand's notes; "Block a shoot day" (calendar + warning on the deal) |
+| `51f0cd9` | Brand "pays fast / pays late" filters, "N days faster than usual" on Paisa mila, portfolio post-links toggle |
+| `578db9f` | Archive year / brand / status filters and paid-on-time rate |
+| `5a1aaae` | Tax summary per FY by quarter, CSV + PDF at `/api/tax/<fy>` |
+| `4a45ccb` | Pipeline "Needs you today" strip; list/columns switch on phones |
+| `35becf5` | Responsive + contrast pass |
+
+**Checks.** `pnpm test`: 50 passing (RLS for the new tables, trial rules, pay speed, tax maths, CSV escaping). Browser checks (headless Chrome, scripts kept out of the repo) ran against `/demo` at 360, 768 and 1280 px, light and dark: every save, download and move opens the sign-up sheet; no Supabase request or server action is sent; no console errors; no page scrolls sideways; app controls are ≥ 44px; app text meets AA. The tax PDF and CSV were rendered from sample data and looked at.
+
+**Not checked in a browser:** anything that needs a signed-in account against the real database (no local Supabase). The `/app` pages use the same components as `/demo`, but their server queries (calendar blocks, revisions, tax data, archive on-time) run for the first time after the migration is applied.
+
+**Deviations from the plan, for review:**
+- Light-mode Paid green is `#1b774e`, not the spec's `#1c7a50`: the spec pair is 4.43:1 on its soft background, just under AA (4.5). The new value passes at 4.61:1 and looks the same.
+- The landing page does **not** link to `/demo` (D4: no content changes). The login and sign-up screens link to it, and the business home links to `/demo/business`. Adding a "See the demo" link to the landing nav is a one-line change if you want it.
+- The landing nav's language switch stays 36px tall (D4); every app screen uses the 44px version.
+- The landing's WhatsApp mock buttons keep WhatsApp's own green with white text (under AA). They imitate WhatsApp's UI, so the colour was left alone.
+- Pay-speed rules: "pays fast" = 20 days or less on average; "pays late" = an overdue invoice now, or over 45 days on average (`lib/app/pay-speed.ts`). Tune if needed.
