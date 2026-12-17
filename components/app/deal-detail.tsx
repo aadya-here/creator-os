@@ -5,21 +5,21 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type DeliverablePatch } from "@/app/app/_actions/deals";
 
-import { fmtDate, fmtTime } from "@/lib/app/dates";
+import { fmtDate, fmtTime, toIso } from "@/lib/app/dates";
 import { isOverdue } from "@/lib/app/invoice";
 import { formatPaise, groupDigits } from "@/lib/app/money";
 import { predictNext, sequence, stageName, type StageRow } from "@/lib/app/stages";
-import { btnDark, btnLight, btnPrimary, card, Chip, errText, Field, Notice, useRun, useT } from "../ui";
+import { btnDark, btnLight, btnPrimary, card, Chip, errText, Field, input, Notice, useRun, useT } from "../ui";
 import { BrandForm } from "./brand-form";
 import { GateSheet, type Gate } from "./gate-sheet";
-import type { Brand, ContractRow, DealRow, Deliverable, EventRow, InvoiceRow } from "./types";
+import type { Block, Brand, ContractRow, DealRow, Deliverable, EventRow, InvoiceRow } from "./types";
 import { useActions } from "./actions";
 
 const TYPES = ["reel", "story", "post", "video", "short", "other"] as const;
 
 export function DealDetail(p: {
   deal: DealRow; shownStageId: string; brand: Brand; stages: StageRow[]; deliverables: Deliverable[]; events: EventRow[];
-  contracts: ContractRow[]; invoices: InvoiceRow[]; today: string; undoable: boolean;
+  contracts: ContractRow[]; invoices: InvoiceRow[]; today: string; undoable: boolean; blocks?: Block[];
 }) {
   const { cancelDeal, moveDeal, undoPaid, updateDeal, voidInvoice } = useActions();
   const { t, locale } = useT();
@@ -107,7 +107,7 @@ export function DealDetail(p: {
           <h2 id="dl-h" className="mb-3 font-display text-xl font-extrabold">{t.deal.deliverables}</h2>
           {p.deliverables.length === 0 && <p className="mb-3 text-ink-soft">{t.deal.noDeliverables}</p>}
           <div className="space-y-3">
-            {p.deliverables.map((d) => <DeliverableCard key={d.id} d={d} stages={p.stages} onGate={(kind, toId) => openGate(kind, toId, d.id)} disabled={!active} />)}
+            {p.deliverables.map((d) => <DeliverableCard key={d.id} d={d} stages={p.stages} blocks={p.blocks ?? []} onGate={(kind, toId) => openGate(kind, toId, d.id)} disabled={!active} />)}
           </div>
           {active && <AddDeliverable dealId={p.deal.id} />}
         </section>
@@ -207,12 +207,16 @@ function AddDeliverable({ dealId }: { dealId: string }) {
   );
 }
 
-function DeliverableCard({ d, stages, onGate, disabled }: { d: Deliverable; stages: StageRow[]; onGate: (kind: NonNullable<Gate["kind"]>, toId?: string) => void; disabled: boolean }) {
+function DeliverableCard({ d, stages, blocks, onGate, disabled }: { d: Deliverable; stages: StageRow[]; blocks: Block[]; onGate: (kind: NonNullable<Gate["kind"]>, toId?: string) => void; disabled: boolean }) {
   const { deleteDeliverable, moveDeliverable, requestRevision, updateDeliverable } = useActions();
-  const { t } = useT();
+  const { t, locale } = useT();
   const router = useRouter();
   const { run, pending, error } = useRun();
   const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [note, setNote] = useState("");
+  const clash = [d.shoot_date, d.due_date].map((x) => x && blocks.find((b) => b.date === x)).find(Boolean);
+  const logRevision = () => run(() => requestRevision(d.id, note), () => { setAsking(false); setNote(""); });
   const { work } = sequence(stages);
   const cur = stages.find((s) => s.id === d.stage_id);
   const next = work.find((s) => !cur || s.position > cur.position);
@@ -232,7 +236,7 @@ function DeliverableCard({ d, stages, onGate, disabled }: { d: Deliverable; stag
           <p className="truncate font-bold">{d.title || t.deliverableTypes[d.type as (typeof TYPES)[number]]}</p>
           <p className="text-sm text-ink-soft">
             {cur ? stageName(t.stages, cur) : t.deal.notStarted}
-            {d.due_date && ` · ${t.pipeline.due} ${fmtDate(d.due_date)}`}
+            {d.due_date && ` · ${t.pipeline.due} ${fmtDate(d.due_date, locale)}`}
             {d.revision_count > 0 && ` · ${t.deal.revisions(d.revision_count)}`}
           </p>
         </div>
@@ -242,8 +246,33 @@ function DeliverableCard({ d, stages, onGate, disabled }: { d: Deliverable; stag
       {!disabled && (
         <div className="mt-3 flex flex-wrap gap-2">
           {next && <button disabled={pending} onClick={advance} className={`${btnDark} min-h-11 text-sm`}>{t.pipeline.moveTo(stageName(t.stages, next))} →</button>}
-          {cur?.key === "draft" && <button disabled={pending} onClick={() => run(() => requestRevision(d.id))} className={`${btnLight} min-h-11 text-sm`}>{t.deal.revision}</button>}
+          {cur?.key === "draft" && !asking && <button disabled={pending} onClick={() => setAsking(true)} className={`${btnLight} min-h-11 text-sm`}>{t.deal.revision}</button>}
         </div>
+      )}
+
+      {asking && (
+        <div className="mt-3 rounded-2xl bg-ink/5 p-3">
+          <label htmlFor={`rev-${d.id}`} className="mb-1.5 block text-sm font-bold">{t.deal.revisionAsk}</label>
+          <textarea id={`rev-${d.id}`} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={`${input} py-3 font-normal`} />
+          <p className="mt-1 text-xs text-ink-soft">{t.deal.revisionHint}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button disabled={pending} onClick={logRevision} className={`${btnDark} min-h-11 text-sm`}>{pending ? t.common.saving : t.deal.revisionSave}</button>
+            <button onClick={() => { setAsking(false); setNote(""); }} className="min-h-11 px-3 text-sm font-semibold text-ink-soft">{t.common.close}</button>
+          </div>
+        </div>
+      )}
+
+      {clash && <p role="status" className="mt-3 rounded-2xl bg-accent-soft px-3 py-2 text-sm text-ink">{t.deal.blockedOn(fmtDate(clash.date, locale), clash.note ?? "")}</p>}
+
+      {!!d.revisions?.length && (
+        <details className="mt-3 text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{t.deal.revisionLog} ({d.revisions.length})</summary>
+          <ol className="space-y-2 border-l-2 border-line pl-3">
+            {d.revisions.map((r) => (
+              <li key={r.id}><p>{r.note}</p><p className="text-xs text-ink-soft">{fmtDate(toIso(r.created_at), locale)}</p></li>
+            ))}
+          </ol>
+        </details>
       )}
 
       {open && (

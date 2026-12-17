@@ -14,6 +14,31 @@ type Res = { ok: true } | { ok: false; error: string };
 const fail = (error: string): Res => ({ ok: false, error });
 const clip = (s: unknown, n: number) => String(s ?? "").trim().slice(0, n);
 
+/* ───────── calendar: block a shoot day ───────── */
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function blockDay(date: string, note?: string): Promise<Res> {
+  const v = await getViewer();
+  if (!v) return fail("server");
+  if (!ISO_DATE.test(date) || Number.isNaN(Date.parse(date))) return fail("date");
+  const { error } = await v.supabase.from("calendar_blocks").insert({ workspace_id: v.workspaceId, date, note: clip(note, 200) || null });
+  // already blocked counts as done
+  if (error && error.code !== "23505") return fail("server");
+  revalidatePath("/app/calendar");
+  return { ok: true };
+}
+
+export async function unblockDay(date: string): Promise<Res> {
+  const v = await getViewer();
+  if (!v) return fail("server");
+  if (!ISO_DATE.test(date)) return fail("date");
+  const { error } = await v.supabase.from("calendar_blocks").delete().eq("workspace_id", v.workspaceId).eq("date", date);
+  if (error) return fail("server");
+  revalidatePath("/app/calendar");
+  return { ok: true };
+}
+
 /* ───────── business details ───────── */
 
 export type Business = { legal_name: string; address: string; gstin: string; pan_last4: string; upi_id: string; bank_name: string; bank_account: string; bank_ifsc: string };

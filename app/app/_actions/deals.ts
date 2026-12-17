@@ -147,15 +147,21 @@ export async function moveDeliverable(deliverableId: string, input?: GateInput):
   return { ok: true };
 }
 
-/** "Revision requested": stays in Draft and counts up. */
-export async function requestRevision(deliverableId: string): Promise<Res> {
+/** "Revision requested": stays in Draft and counts up; the brand's note, if given, goes in the revision log. */
+export async function requestRevision(deliverableId: string, note?: string): Promise<Res> {
   const v = await getViewer();
   if (!v) return fail("server");
+  const text = String(note ?? "").trim().slice(0, 1000);
   const { data } = await v.supabase.from("deliverables").select("revision_count, deal_id").eq("id", deliverableId).maybeSingle();
   if (!data) return fail("not_found");
   const { error } = await v.supabase.from("deliverables").update({ revision_count: data.revision_count + 1 }).eq("id", deliverableId);
+  if (error) return fail("server");
+  if (text) {
+    const { error: logError } = await v.supabase.from("deliverable_revisions").insert({ deliverable_id: deliverableId, deal_id: data.deal_id, note: text });
+    if (logError) return fail("server");
+  }
   revalidatePath(`/app/deals/${data.deal_id}`);
-  return error ? fail("server") : { ok: true };
+  return { ok: true };
 }
 
 export async function addDeliverables(dealId: string, types: string[]): Promise<Res> {

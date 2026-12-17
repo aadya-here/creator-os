@@ -180,7 +180,7 @@ export function board(): BoardDeal[] {
 }
 
 export function dealPage(id: string) {
-  const { brands, deals, deliverables, events, contracts } = demoData();
+  const { brands, deals, deliverables, events, contracts, revisions, calendarBlocks } = demoData();
   const d = deals.find((x) => x.id === id);
   if (!d) return null;
   const b = brands.find((x) => x.id === d.brand_id)!;
@@ -189,14 +189,17 @@ export function dealPage(id: string) {
     shownStageId: st(d.board).id,
     brand: b as Brand,
     stages,
-    deliverables: deliverables[id] ?? [],
+    deliverables: (deliverables[id] ?? []).map((x) => ({ ...x, revisions: revisions[x.id] ?? [] })),
     events: events[id] ?? [],
     contracts: contracts[id] ?? [],
     invoices: dealInvoices(id) as InvoiceRow[],
     today: today(),
     undoable: d.status === "archived",
+    blocks: calendarBlocks,
   };
 }
+
+export const blocks = () => demoData().calendarBlocks;
 
 export function calendarItems(): CalItem[] {
   const { brands, deals, deliverables, invoices } = demoData();
