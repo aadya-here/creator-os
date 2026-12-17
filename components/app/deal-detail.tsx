@@ -78,7 +78,7 @@ export function DealDetail(p: {
         <section className={card}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <Link href={`/app/brands/${p.brand.id}`} className="block truncate font-display text-3xl font-extrabold">{p.brand.name}</Link>
+              <Link href={`/app/brands/${p.brand.id}`} className="block min-h-11 truncate font-display text-3xl font-extrabold">{p.brand.name}</Link>
               {p.deal.title && <p className="truncate text-ink-soft">{p.deal.title}</p>}
             </div>
             <p className="shrink-0 font-display text-2xl font-extrabold">{formatPaise(Number(p.deal.value_paise))}</p>

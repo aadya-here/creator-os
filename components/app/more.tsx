@@ -43,7 +43,7 @@ export function More({ name, phone }: { name: string; phone: string | null }) {
 
       <div className="mt-4 flex items-center justify-between rounded-2xl border border-line bg-paper px-4 py-3">
         <span className="font-semibold">{t.more.language}</span>
-        <LangToggle />
+        <LangToggle large />
       </div>
 
       <div className="mt-4 flex items-center justify-between rounded-2xl border border-line bg-paper px-4 py-3">

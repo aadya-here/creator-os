@@ -13,7 +13,8 @@ export function Logo({ className = "" }: { className?: string }) {
   );
 }
 
-export function LangToggle({ dark = false }: { dark?: boolean }) {
+/** `large` gives 44px buttons (app screens); the landing page keeps the compact size. */
+export function LangToggle({ dark = false, large = false }: { dark?: boolean; large?: boolean }) {
   const { lang, setLang } = useLang();
   return (
     <div role="group" aria-label="Language" className={`relative flex rounded-full p-1 text-sm font-semibold ${dark ? "bg-white/10" : "bg-ink/5"}`}>
@@ -22,7 +23,7 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
           key={l}
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`relative z-10 min-h-9 min-w-11 rounded-full px-3 transition-colors ${
+          className={`relative z-10 ${large ? "min-h-11" : "min-h-9"} min-w-11 rounded-full px-3 transition-colors ${
             lang === l ? (dark ? "text-ink" : "text-cream") : dark ? "text-white/70" : "text-ink-soft"
           }`}
         >

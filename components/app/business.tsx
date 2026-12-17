@@ -37,7 +37,7 @@ export function BusinessHome({ plan }: { plan: Plan }) {
         </section>
         <Link href="/demo/business" className="mt-6 flex min-h-12 items-center justify-center rounded-2xl border-2 border-ink font-bold">{b.demo} →</Link>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-          <div className="flex flex-wrap gap-2"><LangToggle /><ThemeToggle labels={t.more.theme} /></div>
+          <div className="flex flex-wrap gap-2"><LangToggle large /><ThemeToggle labels={t.more.theme} /></div>
           <form action="/auth/signout" method="post">
             <button className="min-h-11 rounded-2xl px-4 font-semibold text-ink-soft">{authCopy[lang].app.signout}</button>
           </form>

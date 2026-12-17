@@ -323,13 +323,13 @@ function Phone() {
 
           {/* Static supporting cards */}
           {[
-            { b: "Masala Co.", v: "₹18,500", s: 4, c: "bg-marigold" },
-            { b: "Pind Snacks", v: "₹22,000", s: 2, c: "bg-indigo" },
-            { b: "Nila Home", v: "₹39,500", s: 1, c: "bg-coral" },
+            { b: "Masala Co.", v: "₹18,500", s: 4, c: "bg-marigold text-on-accent" },
+            { b: "Pind Snacks", v: "₹22,000", s: 2, c: "bg-indigo text-white" },
+            { b: "Nila Home", v: "₹39,500", s: 1, c: "bg-coral text-on-primary" },
           ].map((d) => (
             <div key={d.b} className="mt-2.5 flex items-center justify-between rounded-2xl bg-paper/80 p-3">
               <div className="flex items-center gap-2.5">
-                <div className={`grid size-8 place-items-center rounded-lg text-xs font-bold text-white ${d.c}`}>{d.b[0]}</div>
+                <div className={`grid size-8 place-items-center rounded-lg text-xs font-bold ${d.c}`}>{d.b[0]}</div>
                 <div>
                   <p className="text-[13px] font-semibold">{d.b}</p>
                   <p className="text-[10px] text-ink-soft">{t.stages[d.s]}</p>

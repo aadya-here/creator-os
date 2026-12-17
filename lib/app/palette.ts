@@ -8,7 +8,7 @@ export const palette = {
   muted: "#5e6680",
   primary: "#0c1736",
   accent: "#f2b705",
-  paid: "#1c7a50",
+  paid: "#1b774e",
   due: "#2b4ba8",
   late: "#b3362f",
 } as const;

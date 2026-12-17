@@ -48,7 +48,7 @@ export function CalendarView({ items, today, blocks = [] }: { items: CalItem[]; 
     <>
       <PageTitle aside={
         <div role="group" aria-label={t.calendar.view} className="flex gap-1 rounded-full bg-ink/5 p-1 text-sm font-semibold">
-          {(["week", "month"] as const).map((m) => <button key={m} aria-pressed={mode === m} onClick={() => { setMode(m); setOffset(0); }} className={`min-h-9 rounded-full px-4 ${mode === m ? "bg-ink text-cream" : "text-ink-soft"}`}>{t.calendar[m]}</button>)}
+          {(["week", "month"] as const).map((m) => <button key={m} aria-pressed={mode === m} onClick={() => { setMode(m); setOffset(0); }} className={`min-h-11 rounded-full px-4 ${mode === m ? "bg-ink text-cream" : "text-ink-soft"}`}>{t.calendar[m]}</button>)}
         </div>
       }>{t.tabs.calendar}</PageTitle>
       <div className="mb-4 flex items-center justify-between">

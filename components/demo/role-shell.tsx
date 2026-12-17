@@ -44,7 +44,7 @@ export function RoleShell({ nav, plan, title, sub, children }: { nav: NavItem[];
               </Link>
             ))}
           </nav>
-          <div className="mt-auto space-y-2 px-1"><LangToggle /><ThemeToggle labels={t.more.theme} /></div>
+          <div className="mt-auto space-y-2 px-1"><LangToggle large /><ThemeToggle labels={t.more.theme} /></div>
         </aside>
         <main className="mx-auto w-full max-w-md px-5 pt-3 pb-32 lg:max-w-6xl lg:px-10 lg:pt-8 lg:pb-12">
           <header className="mb-4 flex items-start justify-between gap-2 lg:hidden">
@@ -53,7 +53,7 @@ export function RoleShell({ nav, plan, title, sub, children }: { nav: NavItem[];
               <p className="text-sm text-ink-soft">{title}</p>
               <TrialPill className="min-h-8" />
             </div>
-            <LangToggle />
+            <LangToggle large />
           </header>
           {children}
         </main>

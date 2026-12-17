@@ -17,7 +17,7 @@
   --accent: #f2b705;
   --accent-soft: #fcefc2;
   --on-accent: #0e1733;
-  --paid: #1c7a50;
+  --paid: #1b774e; /* spec #1c7a50 is 4.43:1 on paid-soft; this passes AA (4.61:1) */
   --paid-soft: #dcefe3;
   --due: #2b4ba8;
   --due-soft: #e2e7f5;

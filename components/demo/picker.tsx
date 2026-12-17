@@ -16,7 +16,7 @@ function Picker() {
     <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-5 py-6 lg:py-10">
       <header className="flex items-center justify-between gap-3">
         <Link href="/" aria-label="Kolabo home" className="inline-flex min-h-11 items-center"><Logo /></Link>
-        <LangToggle />
+        <LangToggle large />
       </header>
       <h1 className="mt-10 font-display text-4xl font-extrabold text-balance lg:text-5xl">{d.pickTitle}</h1>
       <p className="mt-3 max-w-xl text-lg text-ink-soft">{d.pickSub}</p>

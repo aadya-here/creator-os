@@ -60,7 +60,7 @@ export function AppShell({ savedLocale, unread, plan, enforced, demo = false, ba
     <div className={onboarding ? "" : "lg:pl-64"}>
       {!onboarding && (
         <aside className={`fixed ${demo ? "top-11" : "top-0"} bottom-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-paper px-4 py-6 lg:flex`}>
-          <div className="flex flex-wrap items-center gap-x-2 px-3"><Link href="/app"><Logo /></Link><TrialPill /></div>
+          <div className="flex flex-wrap items-center gap-x-2 px-3"><Link href="/app" className="inline-flex min-h-11 items-center"><Logo /></Link><TrialPill /></div>
           <Link href="/app/deals/new" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-coral font-bold text-on-primary">
             <span aria-hidden className="text-xl leading-none">+</span> {t.pipeline.add}
           </Link>
@@ -77,7 +77,7 @@ export function AppShell({ savedLocale, unread, plan, enforced, demo = false, ba
               );
             })}
           </nav>
-          <div className="mt-auto space-y-2 px-1"><LangToggle /><ThemeToggle labels={t.more.theme} /></div>
+          <div className="mt-auto space-y-2 px-1"><LangToggle large /><ThemeToggle labels={t.more.theme} /></div>
         </aside>
       )}
 
@@ -93,7 +93,7 @@ export function AppShell({ savedLocale, unread, plan, enforced, demo = false, ba
                 <Icon d={I.bell} />
                 {unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid size-5 place-items-center rounded-full bg-coral text-[11px] font-bold text-on-primary">{unread}</span>}
               </Link>
-              <LangToggle />
+              <LangToggle large />
             </div>
           </header>
         )}

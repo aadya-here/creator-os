@@ -69,7 +69,7 @@ export function DemoFrame({ role, base, routes, reads = {}, children }: {
       <div onClickCapture={onClick} onSubmitCapture={onSubmit}>
         <div className="sticky top-0 z-40 flex min-h-11 items-center justify-center gap-3 bg-accent px-4 py-1.5 text-center text-sm font-semibold text-on-accent">
           <span>{t.demo.banner}</span>
-          <Link href={signup} className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-on-accent px-3 font-bold whitespace-nowrap text-accent">{t.demo.signUp}</Link>
+          <Link href={signup} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-on-accent px-4 font-bold whitespace-nowrap text-accent">{t.demo.signUp}</Link>
         </div>
         {children}
       </div>

@@ -135,7 +135,7 @@ export function Pipeline({ deals, stages, today, added }: { deals: BoardDeal[]; 
         <div role="group" aria-label={t.pipeline.view} className="flex gap-1 rounded-full bg-ink/5 p-1 text-sm font-semibold">
           {(["list", "columns"] as const).map((v) => {
             const on = view === v; // "auto" = columns on wide screens, list on phones, so neither is pinned
-            return <button key={v} aria-pressed={on} onClick={() => viewStore.set(v)} className={`min-h-9 rounded-full px-4 ${on ? "bg-ink text-cream" : "text-ink-soft"}`}>{t.pipeline[v]}</button>;
+            return <button key={v} aria-pressed={on} onClick={() => viewStore.set(v)} className={`min-h-11 rounded-full px-4 ${on ? "bg-ink text-cream" : "text-ink-soft"}`}>{t.pipeline[v]}</button>;
           })}
         </div>
       </div>

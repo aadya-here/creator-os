@@ -44,7 +44,7 @@ export function ThemeToggle({ labels }: { labels: Record<Choice, string> & { tit
           type="button"
           onClick={() => pick(c)}
           aria-pressed={choice === c}
-          className={`min-h-9 min-w-11 rounded-full px-3 ${choice === c ? "bg-ink text-cream" : "text-ink-soft"}`}
+          className={`min-h-11 min-w-11 rounded-full px-3 ${choice === c ? "bg-ink text-cream" : "text-ink-soft"}`}
         >
           {labels[c]}
         </button>
