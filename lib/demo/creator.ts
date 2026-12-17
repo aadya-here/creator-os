@@ -11,6 +11,7 @@ import { addDays, financialYear, todayIST } from "@/lib/app/dates";
 import type { Plan } from "@/lib/app/plans";
 import { DEFAULT_ORDER, type StageRow } from "@/lib/app/stages";
 import { average, paidOnTime, payDays, speedOf } from "@/lib/app/pay-speed";
+import { summarize, yearsWithData, type TaxInvoice, type TaxPayment } from "@/lib/app/tax";
 
 const LEVEL: Record<string, "deal" | "deliverable"> = {
   initiation: "deal", finalised: "deal", awaiting_script: "deliverable", shot: "deliverable", draft: "deliverable", approved: "deliverable", invoice_raised: "deal", payment_received: "deal",
@@ -250,11 +251,18 @@ export function income(): IncomeData {
     pipeline: board().filter((b) => b.stage_key !== "payment_received" && b.stage_key !== "invoice_raised").reduce((n, b) => n + b.value_paise, 0),
     months,
     brands: [...totals].map(([name, paise]) => ({ name, paise })).sort((a, b) => b.paise - a.paise),
-    fy,
-    gst: invoices.reduce((n, i) => n + i.gst_paise, 0),
-    tds: invoices.reduce((n, i) => n + i.tds_paise, 0),
+    tax: yearsWithData(fy, taxInvoices(), taxPayments()).map((y) => summarize(y, taxInvoices(), taxPayments())),
   };
 }
+
+const taxInvoices = (): TaxInvoice[] => {
+  const { deals, invoices } = demoData();
+  return invoices.map((i) => ({
+    number: i.number, date: i.date, status: i.status, brand: brandName(deals.find((d) => d.id === i.deal_id)!.brand_id),
+    subtotal: i.total_paise - i.gst_paise, gst: i.gst_paise, tds: i.tds_paise, total: i.total_paise,
+  }));
+};
+const taxPayments = (): TaxPayment[] => demoData().invoices.filter((i) => i.paid_on).map((i) => ({ received_on: i.paid_on!, amount: i.paid_paise }));
 
 const asPaid = (i: { id: string; status: string; sent_at: string | null }) => ({ id: i.id, status: i.status, sent_on: i.sent_at ? i.sent_at.slice(0, 10) : null });
 

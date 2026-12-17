@@ -41,7 +41,14 @@ export function DemoFrame({ role, base, routes, reads = {}, children }: {
   const onClick = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
     const href = a?.getAttribute("href");
-    if (!a || !href || a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!a || !href) return;
+    // downloads (tax summary, exports) are built from your own account
+    if (href.startsWith("/api/")) {
+      e.preventDefault();
+      e.stopPropagation();
+      return ask();
+    }
+    if (a.target === "_blank" || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const to = demoPath(href, base, routes);
     if (to === null) return; // not an app link
     e.preventDefault();

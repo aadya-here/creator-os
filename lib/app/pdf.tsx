@@ -6,6 +6,7 @@ import { fmtDate } from "./dates";
 import type { InvoiceData } from "./invoice-data";
 import { formatPaise } from "./money";
 import { palette } from "./palette";
+import { QUARTER_MONTHS, type TaxSummary } from "./tax";
 
 // Mukta carries both the ₹ sign and Devanagari, which the built-in PDF fonts don't
 const fonts = path.join(process.cwd(), "assets/fonts");
@@ -15,7 +16,7 @@ Font.registerHyphenationCallback((w) => [w]);
 const s = StyleSheet.create({
   page: { fontFamily: "Mukta", fontSize: 10, padding: 40, color: palette.ink, lineHeight: 1.4 },
   row: { flexDirection: "row", justifyContent: "space-between" },
-  h1: { fontSize: 20, fontWeight: 700 },
+  h1: { fontSize: 20, fontWeight: 700, lineHeight: 1.25, marginBottom: 4 },
   b: { fontWeight: 700 },
   soft: { color: palette.muted },
   label: { fontSize: 8, fontWeight: 700, color: palette.muted, textTransform: "uppercase", marginBottom: 2 },
@@ -102,6 +103,41 @@ export function ContractPdf({ c, creator }: { c: Clauses; creator: string }) {
           ))
         )}
         <Text style={[s.soft, { marginTop: 14, fontSize: 8 }]}>{DISCLAIMER}</Text>
+        <Text style={s.foot} fixed>Created with Kolabo · kolabo.in</Text>
+      </Page>
+    </Document>
+  );
+}
+
+/** Tax summary for one financial year, for the creator's accountant. */
+export function TaxPdf({ t, name }: { t: TaxSummary; name: string }) {
+  const cols = (cells: string[], bold = false) => (
+    <View style={bold ? s.th : s.td}>
+      {cells.map((c, i) => <Text key={i} style={[{ width: i === 0 ? "28%" : "18%", textAlign: i === 0 ? "left" : "right" }, bold ? s.b : {}]}>{c}</Text>)}
+    </View>
+  );
+  const money = (n: number) => formatPaise(n);
+  return (
+    <Document title={`Tax summary FY ${t.fy}`}>
+      <Page size="A4" style={s.page}>
+        <Text style={s.h1}>Tax summary, FY {t.fy}</Text>
+        <Text style={[s.soft, { marginBottom: 14 }]}>{name} · For your accountant. Not tax advice.</Text>
+        {cols(["Quarter", "Invoiced (before GST)", "GST charged", "TDS deducted", "Money received"], true)}
+        {t.quarters.map((q, i) => <View key={i}>{cols([`Q${i + 1} (${QUARTER_MONTHS[i]})`, money(q.invoiced), money(q.gst), money(q.tds), money(q.received)])}</View>)}
+        {cols(["Total", money(t.total.invoiced), money(t.total.gst), money(t.total.tds), money(t.total.received)], true)}
+
+        <Text style={[s.label, { marginTop: 22 }]}>Invoices ({t.invoices.length})</Text>
+        <View style={s.th}>
+          {["Invoice", "Date", "Brand", "Before GST", "GST", "TDS"].map((h, i) => <Text key={h} style={[s.b, { width: ["22%", "14%", "22%", "14%", "14%", "14%"][i], textAlign: i > 2 ? "right" : "left" }]}>{h}</Text>)}
+        </View>
+        {t.invoices.map((inv) => (
+          <View key={inv.number} style={s.td} wrap={false}>
+            {[inv.number ?? "", fmtDate(inv.date, "en-IN", true), inv.brand, money(inv.subtotal), money(inv.gst), money(inv.tds)].map((c, i) => (
+              <Text key={i} style={{ width: ["22%", "14%", "22%", "14%", "14%", "14%"][i], textAlign: i > 2 ? "right" : "left" }}>{c}</Text>
+            ))}
+          </View>
+        ))}
+        {t.invoices.length === 0 && <Text style={[s.soft, { marginTop: 6 }]}>No invoices this year.</Text>}
         <Text style={s.foot} fixed>Created with Kolabo · kolabo.in</Text>
       </Page>
     </Document>

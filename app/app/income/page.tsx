@@ -1,6 +1,8 @@
 import { IncomeView, type IncomeData } from "@/components/app/income";
 import { addDays, financialYear, fyBounds, todayIST } from "@/lib/app/dates";
 import { getViewer } from "@/lib/app/session";
+import { summarize, yearsWithData } from "@/lib/app/tax";
+import { loadTaxData } from "@/lib/app/tax-data";
 
 export default async function IncomePage() {
   const viewer = await getViewer();
@@ -9,10 +11,11 @@ export default async function IncomePage() {
   const today = todayIST();
   const fy = financialYear(today);
   const { from, to } = fyBounds(fy);
-  const [{ data: pays }, { data: invs }, { data: board }] = await Promise.all([
+  const [{ data: pays }, { data: invs }, { data: board }, tax] = await Promise.all([
     supabase.from("payments").select("amount_paise, received_on, invoices!inner(deal_id, deals!inner(brands(name)))").gte("received_on", addDays(today, -400)),
-    supabase.from("invoices").select("id, status, total_paise, tds_paise, gst_paise, due_date, date").in("status", ["sent", "viewed", "paid"]),
+    supabase.from("invoices").select("id, status, total_paise, tds_paise, due_date").in("status", ["sent", "viewed", "paid"]),
     supabase.from("deal_board").select("value_paise, stage_key").eq("status", "active"),
+    loadTaxData(supabase, viewer.workspaceId),
   ]);
   const key = today.slice(0, 7);
   const months = Array.from({ length: 6 }, (_, i) => {
@@ -34,7 +37,6 @@ export default async function IncomePage() {
   }
   const open = (invs ?? []).filter((i) => i.status === "sent" || i.status === "viewed");
   const owed = (i: { total_paise: number | string; tds_paise: number | string }) => Number(i.total_paise) - Number(i.tds_paise);
-  const inFy = (invs ?? []).filter((i) => i.date >= from && i.date <= to);
   const data: IncomeData = {
     thisMonth,
     toCome: open.reduce((n, i) => n + owed(i), 0),
@@ -42,9 +44,7 @@ export default async function IncomePage() {
     pipeline: (board ?? []).filter((b) => b.stage_key !== "payment_received" && b.stage_key !== "invoice_raised").reduce((n, b) => n + Number(b.value_paise), 0),
     months,
     brands: [...brandTotals].map(([name, paise]) => ({ name, paise })).sort((a, b) => b.paise - a.paise).slice(0, 8),
-    fy,
-    gst: inFy.reduce((n, i) => n + Number(i.gst_paise), 0),
-    tds: inFy.reduce((n, i) => n + Number(i.tds_paise), 0),
+    tax: yearsWithData(fy, tax.invoices, tax.payments).map((y) => summarize(y, tax.invoices, tax.payments)),
   };
   return <IncomeView d={data} />;
 }
