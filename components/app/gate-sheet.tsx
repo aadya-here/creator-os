@@ -3,12 +3,13 @@
 import { m } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { moveDeal, moveDeliverable, type GateInput } from "@/app/app/_actions/deals";
-import { payableInvoices, recordPayment } from "@/app/app/_actions/docs";
+import { type GateInput } from "@/app/app/_actions/deals";
+
 import { formatPaise, groupDigits } from "@/lib/app/money";
 import { todayIST } from "@/lib/app/dates";
 import type { GateKind } from "@/lib/app/stages";
 import { btnDark, btnLight, btnPrimary, input, Notice, Sheet, useRun, useT } from "../ui";
+import { useActions } from "./actions";
 
 export type Gate = { dealId: string; deliverableId?: string; kind: GateKind; stageLabel: string };
 const TYPES = ["reel", "story", "post", "video", "short", "other"] as const;
@@ -24,6 +25,7 @@ export function GateSheet({ gate, onClose }: { gate: Gate | null; onClose: (move
 }
 
 function AskPanel({ gate, onDone }: { gate: Gate; onDone: (moved: boolean) => void }) {
+  const { moveDeal, moveDeliverable } = useActions();
   const { t } = useT();
   const { run, pending, error } = useRun();
   const g = t.gates[gate.kind] as Record<string, string>;
@@ -82,6 +84,7 @@ function AskPanel({ gate, onDone }: { gate: Gate; onDone: (moved: boolean) => vo
 }
 
 function PaymentPanel({ gate, onDone }: { gate: Gate; onDone: (moved: boolean) => void }) {
+  const { payableInvoices, recordPayment } = useActions();
   const { t } = useT();
   const { run, pending, error } = useRun();
   const [invoices, setInvoices] = useState<{ id: string; number: string; remainingPaise: number }[] | null>(null);
@@ -96,7 +99,7 @@ function PaymentPanel({ gate, onDone }: { gate: Gate; onDone: (moved: boolean) =
     let live = true;
     payableInvoices(gate.dealId).then((r) => live && setInvoices(r.ok ? r.invoices : []));
     return () => { live = false; };
-  }, [gate.dealId]);
+  }, [gate.dealId, payableInvoices]);
 
   if (done !== null)
     return (

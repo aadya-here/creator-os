@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, useTransition } from "react";
-import { createDeal } from "@/app/app/actions";
+
 import { appCopy } from "@/lib/app/copy";
 import { groupDigits, rupeesToPaise } from "@/lib/app/money";
 import { useLang } from "../landing/providers";
+import { useActions } from "./actions";
 
 type Draft = { brand: string; amount: string; notes: string };
 const EMPTY: Draft = { brand: "", amount: "", notes: "" };
@@ -26,6 +27,7 @@ function readDraft(key: string): Draft {
 }
 
 function Form({ userId, brands }: { userId: string; brands: string[] }) {
+  const { createDeal } = useActions();
   const { lang } = useLang();
   const t = appCopy[lang];
   const key = `kolabo-deal-draft-${userId}`;

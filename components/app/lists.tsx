@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { markNotificationsRead } from "@/app/app/_actions/settings";
+
 import { fmtDate, fmtTime } from "@/lib/app/dates";
 import { formatPaise } from "@/lib/app/money";
 import { Chip, card, Empty, input, PageTitle, useRun, useT } from "../ui";
 import { BrandForm } from "./brand-form";
 import type { Brand } from "./types";
+import { useActions } from "./actions";
 
 export type BrandRow = { id: string; name: string; contact: string | null; deals: number; billed: number; late: boolean };
 
@@ -100,6 +101,7 @@ export function ArchiveList({ rows }: { rows: ArchiveRow[] }) {
 export type Note = { id: string; kind: string; payload: { title?: string; body?: string; url?: string }; created_at: string; read_at: string | null };
 
 export function NotificationList({ notes }: { notes: Note[] }) {
+  const { markNotificationsRead } = useActions();
   const { t, locale } = useT();
   const { run, pending } = useRun();
   const unread = notes.filter((n) => !n.read_at).length;

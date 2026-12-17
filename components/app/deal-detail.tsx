@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { addDeliverables, cancelDeal, deleteDeliverable, moveDeal, moveDeliverable, requestRevision, updateDeal, updateDeliverable, type DeliverablePatch } from "@/app/app/_actions/deals";
-import { undoPaid, voidInvoice } from "@/app/app/_actions/docs";
+import { type DeliverablePatch } from "@/app/app/_actions/deals";
+
 import { fmtDate, fmtTime } from "@/lib/app/dates";
 import { isOverdue } from "@/lib/app/invoice";
 import { formatPaise, groupDigits } from "@/lib/app/money";
@@ -13,6 +13,7 @@ import { btnDark, btnLight, btnPrimary, card, Chip, errText, Field, Notice, useR
 import { BrandForm } from "./brand-form";
 import { GateSheet, type Gate } from "./gate-sheet";
 import type { Brand, ContractRow, DealRow, Deliverable, EventRow, InvoiceRow } from "./types";
+import { useActions } from "./actions";
 
 const TYPES = ["reel", "story", "post", "video", "short", "other"] as const;
 
@@ -20,6 +21,7 @@ export function DealDetail(p: {
   deal: DealRow; shownStageId: string; brand: Brand; stages: StageRow[]; deliverables: Deliverable[]; events: EventRow[];
   contracts: ContractRow[]; invoices: InvoiceRow[]; today: string; undoable: boolean;
 }) {
+  const { cancelDeal, moveDeal, undoPaid, updateDeal, voidInvoice } = useActions();
   const { t, locale } = useT();
   const router = useRouter();
   const { run, pending, error } = useRun();
@@ -188,6 +190,7 @@ export function DealDetail(p: {
 }
 
 function AddDeliverable({ dealId }: { dealId: string }) {
+  const { addDeliverables } = useActions();
   const { t } = useT();
   const { run, pending, error } = useRun();
   return (
@@ -204,6 +207,7 @@ function AddDeliverable({ dealId }: { dealId: string }) {
 }
 
 function DeliverableCard({ d, stages, onGate, disabled }: { d: Deliverable; stages: StageRow[]; onGate: (kind: NonNullable<Gate["kind"]>, toId?: string) => void; disabled: boolean }) {
+  const { deleteDeliverable, moveDeliverable, requestRevision, updateDeliverable } = useActions();
   const { t } = useT();
   const router = useRouter();
   const { run, pending, error } = useRun();

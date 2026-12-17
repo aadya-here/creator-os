@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { saveContractDraft, sendContract } from "@/app/app/_actions/docs";
+
 import { PLATFORMS, type Clauses } from "@/lib/app/contract";
 import { shareDoc } from "@/lib/app/share-client";
 import { ContractView } from "../share/contract-view";
 import { btnLight, btnPrimary, card, Field, Notice, useRun, useT } from "../ui";
+import { useActions } from "./actions";
 
 const Pills = <T extends string | number>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) => (
   <div>
@@ -21,6 +22,7 @@ const Pills = <T extends string | number>({ label, value, options, onPick }: { l
 );
 
 export function ContractBuilder({ dealId, brandPhone, initial, contract }: { dealId: string; brandPhone: string | null; initial: Clauses; contract: { id: string; status: string; token: string; manual: boolean } | null }) {
+  const { saveContractDraft, sendContract } = useActions();
   const { t } = useT();
   const router = useRouter();
   const { run, pending, error } = useRun();

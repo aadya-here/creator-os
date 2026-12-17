@@ -1,11 +1,13 @@
 "use client";
 
-import { updateBrand, type BrandPatch } from "@/app/app/_actions/deals";
+import { type BrandPatch } from "@/app/app/_actions/deals";
 import { Field, Notice, useRun, useT } from "../ui";
 import type { Brand } from "./types";
+import { useActions } from "./actions";
 
 /** Brand contact details. Each field saves when you leave it. */
 export function BrandForm({ brand, withName = false }: { brand: Brand; withName?: boolean }) {
+  const { updateBrand } = useActions();
   const { t } = useT();
   const { run, error } = useRun();
   const save = (k: keyof BrandPatch) => (v: string) => run(() => updateBrand(brand.id, { [k]: v }));

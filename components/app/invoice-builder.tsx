@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { deleteDraftInvoice, issueInvoice, saveInvoiceDraft } from "@/app/app/_actions/docs";
+
 import { useTrial } from "./trial";
-import { saveUpi } from "@/app/app/_actions/settings";
+
 import { GST_RATE, TDS_RATES, totals, UPI_ID, type LineItem } from "@/lib/app/invoice";
 import type { InvoiceData } from "@/lib/app/invoice-data";
 import { formatPaise, groupDigits, rupeesToPaise } from "@/lib/app/money";
@@ -13,6 +13,7 @@ import { shareDoc } from "@/lib/app/share-client";
 import { PhoneEmailButton } from "../auth/phone-email-button";
 import { InvoiceView } from "../share/invoice-view";
 import { btnLight, btnPrimary, card, Field, input, Notice, useRun, useT } from "../ui";
+import { useActions } from "./actions";
 
 type Line = { description: string; amount: string };
 type Base = { creator: string; ws: { address: string | null; gstin: string | null; upi_id: string | null }; brand: { name: string; billing_address: string | null; gstin: string | null } };
@@ -22,6 +23,7 @@ export function InvoiceBuilder(p: {
   today: string; dueDefault: string; business: { legal_name: string; address: string; gstin: string; upi_id: string }; hasPhone: boolean;
   existing: { id: string; token: string; data: InvoiceData } | null; previewBase: Base;
 }) {
+  const { deleteDraftInvoice, issueInvoice, saveInvoiceDraft, saveUpi } = useActions();
   const { t } = useT();
   const router = useRouter();
   const { run, pending, error } = useRun();

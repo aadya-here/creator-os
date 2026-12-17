@@ -4,7 +4,7 @@ import { m } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { moveDeal } from "@/app/app/_actions/deals";
+
 import { fmtDate } from "@/lib/app/dates";
 import { formatPaise } from "@/lib/app/money";
 import { flushQueue, queueStore } from "@/lib/app/queue";
@@ -12,6 +12,7 @@ import { predictNext, sequence, stageName, type StageRow } from "@/lib/app/stage
 import { LangToggle, Logo } from "../landing/nav";
 import { btnPrimary, Chip, Empty, errText, useT } from "../ui";
 import { GateSheet, type Gate } from "./gate-sheet";
+import { useActions } from "./actions";
 
 export type BoardDeal = {
   id: string;
@@ -42,6 +43,7 @@ const viewStore = prefs("kolabo-view");
 type View = "auto" | "list" | "columns";
 
 export function Pipeline({ deals, stages, today, added, unread }: { deals: BoardDeal[]; stages: StageRow[]; today: string; added?: string; unread: number }) {
+  const { moveDeal } = useActions();
   const { t, locale } = useT();
   const router = useRouter();
   const sampleHidden = useSyncExternalStore(sampleStore.subscribe, sampleStore.get, () => "1") === "1";
@@ -59,7 +61,7 @@ export function Pipeline({ deals, stages, today, added, unread }: { deals: Board
     go();
     window.addEventListener("online", go);
     return () => window.removeEventListener("online", go);
-  }, [router]);
+  }, [router, moveDeal]);
 
   const byId = new Map(stages.map((s) => [s.id, s]));
   const label = (id: string) => (byId.get(id) ? stageName(t.stages, byId.get(id)!) : "");
