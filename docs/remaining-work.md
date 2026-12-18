@@ -245,7 +245,7 @@ None. All answered 18 Dec (D11–D16).
 
 **Deviations from the plan, for review:**
 - Light-mode Paid green is `#1b774e`, not the spec's `#1c7a50`: the spec pair is 4.43:1 on its soft background, just under AA (4.5). The new value passes at 4.61:1 and looks the same.
-- The landing page does **not** link to `/demo` (D4: no content changes). The login and sign-up screens link to it, and the business home links to `/demo/business`. Adding a "See the demo" link to the landing nav is a one-line change if you want it.
+- Landing page (asked for on 18 Dec, overriding D4 for these items): nav has a light/dark switch, "Demo" and "Sign up"; the hero has "Sign up free" and "Try the demo"; the gradient glows are gone from the landing and login screens.
 - The landing nav's language switch stays 36px tall (D4); every app screen uses the 44px version.
 - The landing's WhatsApp mock buttons keep WhatsApp's own green with white text (under AA). They imitate WhatsApp's UI, so the colour was left alone.
 - Pay-speed rules: "pays fast" = 20 days or less on average; "pays late" = an overdue invoice now, or over 45 days on average (`lib/app/pay-speed.ts`). Tune if needed.

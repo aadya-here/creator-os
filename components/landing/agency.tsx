@@ -103,11 +103,6 @@ export function AgencyHero() {
   return (
     <section className="px-3 pt-6">
       <div data-theme="light" className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.25rem] bg-ink px-5 py-14 text-cream md:px-14 md:py-20">
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{ background: "radial-gradient(50% 50% at 90% 10%, rgba(59,43,214,0.45), transparent 70%), radial-gradient(40% 40% at 0% 100%, rgba(255,90,54,0.25), transparent 70%)" }}
-        />
         <div className="relative grid items-center gap-10 md:grid-cols-2">
           <Reveal>
             <Eyebrow className="text-marigold">{a.eyebrow}</Eyebrow>

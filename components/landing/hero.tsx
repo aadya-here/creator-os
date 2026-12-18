@@ -66,16 +66,6 @@ export function Hero() {
       onPointerMove={onPointerMove}
       className="relative isolate overflow-hidden px-5 pt-28 pb-16 md:pt-36 md:pb-28"
     >
-      {/* Soft gradient glow — static, so it costs nothing on low-end phones */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10"
-        style={{
-          background:
-            "radial-gradient(60% 45% at 85% 30%, rgba(255,177,31,0.35), transparent 70%), radial-gradient(50% 40% at 10% 70%, rgba(230,51,122,0.18), transparent 70%), radial-gradient(40% 30% at 50% 100%, rgba(255,90,54,0.18), transparent 70%)",
-        }}
-      />
-
       <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[1.1fr_1fr]">
         <m.div style={{ opacity: fade }} className="text-center md:text-left">
           <m.p
@@ -129,6 +119,29 @@ export function Hero() {
             <a href="#for" className="flex min-h-12 items-center justify-center gap-1 text-base font-semibold text-ink-soft underline decoration-ink/20 underline-offset-4">
               {t.hero.link} ↓
             </a>
+          </m.div>
+          <m.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease, delay: 0.75 }}
+            className="mt-3 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start"
+          >
+            <m.a
+              href="/signup"
+              whileTap={{ scale: 0.96 }}
+              whileHover={{ y: -2 }}
+              className="flex min-h-12 items-center justify-center rounded-full bg-coral px-6 text-base font-semibold text-on-primary"
+            >
+              {t.hero.signup}
+            </m.a>
+            <m.a
+              href="/demo"
+              whileTap={{ scale: 0.96 }}
+              whileHover={{ y: -2 }}
+              className="flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-6 text-base font-semibold"
+            >
+              {t.hero.demo} →
+            </m.a>
           </m.div>
           <m.p
             initial={{ opacity: 0 }}

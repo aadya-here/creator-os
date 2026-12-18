@@ -28,7 +28,6 @@ export function AuthScreen({ variant, next, error }: { variant: "signin" | "sign
 
   return (
     <div className="relative flex min-h-dvh flex-col px-5 pt-5 pb-8">
-      <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(60% 40% at 90% 0%, rgba(255,177,31,0.3), transparent 70%), radial-gradient(50% 35% at 0% 100%, rgba(230,51,122,0.15), transparent 70%)" }} />
       <header className="mx-auto flex w-full max-w-md items-center justify-between">
         <Link href="/" aria-label="Kolabo home" className="inline-flex min-h-11 items-center"><Logo /></Link>
         <LangToggle large />

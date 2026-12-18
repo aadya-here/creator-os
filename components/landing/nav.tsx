@@ -4,6 +4,7 @@ import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react
 import { useState } from "react";
 import type { Mode } from "./copy";
 import { useLang } from "./providers";
+import { ThemeFlip } from "../theme-toggle";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -135,6 +136,9 @@ export function Nav() {
 
         <div className="flex items-center gap-2">
           <div className={past ? "max-md:hidden" : ""}>
+            <ThemeFlip label={t.nav.theme} />
+          </div>
+          <div className={past ? "max-md:hidden" : ""}>
             <LangToggle />
           </div>
           {past && (
@@ -142,6 +146,15 @@ export function Nav() {
               <LangFlip />
             </div>
           )}
+          <a href="/demo" className="hidden min-h-11 items-center px-3 text-sm font-semibold text-ink-soft hover:text-ink lg:flex">
+            {t.nav.demo}
+          </a>
+          <a
+            href="/signup"
+            className={`min-h-11 items-center rounded-full border border-line bg-paper px-4 text-sm font-semibold ${past ? "hidden md:flex" : "flex"}`}
+          >
+            {t.nav.signup}
+          </a>
           <m.a
             href="#join"
             whileTap={{ scale: 0.95 }}

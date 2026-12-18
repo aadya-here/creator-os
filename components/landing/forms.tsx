@@ -52,7 +52,6 @@ function Shell({ title, sub, status, success, children, onSubmit }: {
   return (
     <section id="join" className="scroll-mt-20 px-3 py-6">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.25rem] bg-coral px-5 py-14 text-on-primary md:py-20">
-        <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(60% 60% at 50% 0%, rgba(255,177,31,0.6), transparent 70%)" }} />
         <div className="relative mx-auto max-w-md text-center">
           <h2 className="font-display text-4xl leading-tight font-extrabold tracking-tight md:text-5xl">{title}</h2>
           <p className="mt-3 text-lg text-white/85">{sub}</p>
