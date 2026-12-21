@@ -28,8 +28,8 @@ export function BrandSoon() {
   return (
     <section className="px-5 py-16 md:py-24">
       <Reveal className="mx-auto max-w-2xl text-center">
-        <span className="inline-flex items-center gap-2 rounded-full bg-marigold/25 px-3 py-1 text-xs font-bold tracking-wide text-[#8a5a00] uppercase">
-          <span className="size-1.5 animate-pulse rounded-full bg-[#8a5a00]" />
+        <span className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold tracking-wide text-ink uppercase">
+          <span className="size-1.5 animate-pulse rounded-full bg-accent" />
           {b.soon}
         </span>
         <Eyebrow className="mt-5 text-coral">{b.eyebrow}</Eyebrow>

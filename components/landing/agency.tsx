@@ -102,12 +102,7 @@ export function AgencyHero() {
   const a = t.agency;
   return (
     <section className="px-3 pt-6">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.25rem] bg-ink px-5 py-14 text-cream md:px-14 md:py-20">
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{ background: "radial-gradient(50% 50% at 90% 10%, rgba(59,43,214,0.45), transparent 70%), radial-gradient(40% 40% at 0% 100%, rgba(255,90,54,0.25), transparent 70%)" }}
-        />
+      <div data-theme="light" className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.25rem] bg-ink px-5 py-14 text-cream md:px-14 md:py-20">
         <div className="relative grid items-center gap-10 md:grid-cols-2">
           <Reveal>
             <Eyebrow className="text-marigold">{a.eyebrow}</Eyebrow>
@@ -147,7 +142,7 @@ export function AgencyFeatures() {
 
       <Reveal className="mx-auto mt-4 max-w-6xl">
         <div className="flex flex-col gap-4 rounded-2xl bg-mint/15 p-5 md:flex-row md:items-center md:p-6">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mint text-xl text-white">🛡</span>
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mint text-xl text-on-status">🛡</span>
           <div>
             <h3 className="font-display text-xl font-bold">{a.trust.title}</h3>
             <p className="mt-1 text-[15px] text-ink-soft">{a.trust.body}</p>

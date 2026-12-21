@@ -66,16 +66,6 @@ export function Hero() {
       onPointerMove={onPointerMove}
       className="relative isolate overflow-hidden px-5 pt-28 pb-16 md:pt-36 md:pb-28"
     >
-      {/* Soft gradient glow — static, so it costs nothing on low-end phones */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10"
-        style={{
-          background:
-            "radial-gradient(60% 45% at 85% 30%, rgba(255,177,31,0.35), transparent 70%), radial-gradient(50% 40% at 10% 70%, rgba(230,51,122,0.18), transparent 70%), radial-gradient(40% 30% at 50% 100%, rgba(255,90,54,0.18), transparent 70%)",
-        }}
-      />
-
       <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[1.1fr_1fr]">
         <m.div style={{ opacity: fade }} className="text-center md:text-left">
           <m.p
@@ -129,6 +119,29 @@ export function Hero() {
             <a href="#for" className="flex min-h-12 items-center justify-center gap-1 text-base font-semibold text-ink-soft underline decoration-ink/20 underline-offset-4">
               {t.hero.link} ↓
             </a>
+          </m.div>
+          <m.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease, delay: 0.75 }}
+            className="mt-3 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start"
+          >
+            <m.a
+              href="/signup"
+              whileTap={{ scale: 0.96 }}
+              whileHover={{ y: -2 }}
+              className="flex min-h-12 items-center justify-center rounded-full bg-coral px-6 text-base font-semibold text-on-primary"
+            >
+              {t.hero.signup}
+            </m.a>
+            <m.a
+              href="/demo"
+              whileTap={{ scale: 0.96 }}
+              whileHover={{ y: -2 }}
+              className="flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-6 text-base font-semibold"
+            >
+              {t.hero.demo} →
+            </m.a>
           </m.div>
           <m.p
             initial={{ opacity: 0 }}
@@ -204,7 +217,7 @@ function FloatChip({
   );
 }
 
-const STAGE_COLORS = ["#a39686", "#3b2bd6", "#e6337a", "#ff5a36", "#ffb11f", "#12b886", "#3b2bd6", "#12b886"];
+const STAGE_COLORS = ["#5e6680", "#2b4ba8", "#b3362f", "#0c1736", "#18295c", "#1c7a50", "#2b4ba8", "#1c7a50"];
 
 /** Auto-playing pipeline inside a phone frame. Pauses when off-screen to save battery. */
 function Phone() {
@@ -225,7 +238,7 @@ function Phone() {
   return (
     <div
       ref={ref}
-      className="relative rounded-[2.75rem] border-[10px] border-ink bg-ink shadow-[0_50px_80px_-30px_rgba(23,19,14,0.55),0_30px_40px_-30px_rgba(255,90,54,0.5)]"
+      data-theme="light" className="relative rounded-[2.75rem] border-[10px] border-ink bg-ink shadow-[0_50px_80px_-30px_rgba(23,19,14,0.55),0_30px_40px_-30px_rgba(255,90,54,0.5)]"
     >
       <div className="relative h-[560px] overflow-hidden rounded-[2.1rem] bg-cream">
         {/* notch */}
@@ -267,7 +280,7 @@ function Phone() {
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="grid size-9 place-items-center rounded-xl bg-rani text-sm font-bold text-white">G</div>
+                <div className="grid size-9 place-items-center rounded-xl bg-rani text-sm font-bold text-on-status">G</div>
                 <div>
                   <p className="text-sm font-bold">Glow Theory</p>
                   <p className="text-[11px] text-ink-soft">{t.phone.deliverables}</p>
@@ -309,7 +322,7 @@ function Phone() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 grid place-items-center bg-mint/95 text-white"
+                  className="absolute inset-0 grid place-items-center bg-mint/95 text-on-status"
                 >
                   <m.div initial={{ scale: 0.5 }} animate={{ scale: 1 }} className="text-center">
                     <p className="text-2xl">🎉</p>
@@ -323,13 +336,13 @@ function Phone() {
 
           {/* Static supporting cards */}
           {[
-            { b: "Masala Co.", v: "₹18,500", s: 4, c: "bg-marigold" },
-            { b: "Pind Snacks", v: "₹22,000", s: 2, c: "bg-indigo" },
-            { b: "Nila Home", v: "₹39,500", s: 1, c: "bg-coral" },
+            { b: "Masala Co.", v: "₹18,500", s: 4, c: "bg-marigold text-on-accent" },
+            { b: "Pind Snacks", v: "₹22,000", s: 2, c: "bg-indigo text-white" },
+            { b: "Nila Home", v: "₹39,500", s: 1, c: "bg-coral text-on-primary" },
           ].map((d) => (
             <div key={d.b} className="mt-2.5 flex items-center justify-between rounded-2xl bg-paper/80 p-3">
               <div className="flex items-center gap-2.5">
-                <div className={`grid size-8 place-items-center rounded-lg text-xs font-bold text-white ${d.c}`}>{d.b[0]}</div>
+                <div className={`grid size-8 place-items-center rounded-lg text-xs font-bold ${d.c}`}>{d.b[0]}</div>
                 <div>
                   <p className="text-[13px] font-semibold">{d.b}</p>
                   <p className="text-[10px] text-ink-soft">{t.stages[d.s]}</p>

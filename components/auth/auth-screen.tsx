@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { LangToggle, Logo } from "../landing/nav";
 import { useLang } from "../landing/providers";
 import { authCopy } from "./copy";
-import { PhoneOtp } from "./phone-otp";
+import { PhoneEmailButton } from "./phone-email-button";
 
 export function AuthScreen({ variant, next, error }: { variant: "signin" | "signup"; next: string; error?: string }) {
   const { lang } = useLang();
@@ -28,16 +28,15 @@ export function AuthScreen({ variant, next, error }: { variant: "signin" | "sign
 
   return (
     <div className="relative flex min-h-dvh flex-col px-5 pt-5 pb-8">
-      <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(60% 40% at 90% 0%, rgba(255,177,31,0.3), transparent 70%), radial-gradient(50% 35% at 0% 100%, rgba(230,51,122,0.15), transparent 70%)" }} />
       <header className="mx-auto flex w-full max-w-md items-center justify-between">
-        <Link href="/" aria-label="Kolabo home"><Logo /></Link>
-        <LangToggle />
+        <Link href="/" aria-label="Kolabo home" className="inline-flex min-h-11 items-center"><Logo /></Link>
+        <LangToggle large />
       </header>
 
       <m.main initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="mx-auto mt-12 w-full max-w-md flex-1">
         <h1 className="font-display text-4xl font-extrabold tracking-tight">{v.title}</h1>
         <p className="mt-2 text-lg text-ink-soft">{v.sub}</p>
-        {error && <p role="alert" className="mt-4 rounded-xl bg-coral/10 px-4 py-3 text-sm font-semibold text-coral">{t.errors[error] ?? t.errors.server_error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-xl bg-late-soft px-4 py-3 text-sm font-semibold text-late">{t.errors[error] ?? t.errors.server_error}</p>}
 
         <m.button whileTap={{ scale: 0.97 }} onClick={google} disabled={googleBusy} className="mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border-2 border-line bg-paper text-base font-semibold disabled:opacity-60">
           <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
@@ -53,12 +52,13 @@ export function AuthScreen({ variant, next, error }: { variant: "signin" | "sign
           <span className="h-px flex-1 bg-line" />{t.or}<span className="h-px flex-1 bg-line" />
         </div>
 
-        <PhoneOtp purpose="signin" next={next} onVerified={(r) => { router.replace(r.next ?? next); router.refresh(); }} />
+        <PhoneEmailButton purpose="signin" next={next} onVerified={(r) => { router.replace(r.next ?? next); router.refresh(); }} />
 
         <p className="mt-8 text-center text-[15px] text-ink-soft">
           {v.switch}{" "}
           <Link href={`/${variant === "signin" ? "signup" : "login"}${next !== "/app" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-ink underline underline-offset-4">{v.switchLink}</Link>
         </p>
+        {next === "/app" && <Link href="/demo" className="mt-2 flex min-h-11 items-center justify-center text-center text-[15px] font-semibold text-ink-soft underline underline-offset-4">{t.demo} →</Link>}
       </m.main>
       <p className="mx-auto mt-8 max-w-md text-center text-xs text-ink-soft">{t.terms}</p>
     </div>

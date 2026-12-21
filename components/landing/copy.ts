@@ -11,6 +11,9 @@ const en = {
     modes: { creator: "Creator", agency: "Agency", brand: "Brand" },
     soon: "Soon",
     cta: { creator: "Join the beta", agency: "Book a demo", brand: "Get early access" },
+    signup: "Sign up",
+    demo: "Demo",
+    theme: "Switch light or dark mode",
   },
   hero: {
     badge: "Beta opening soon · हिंदी + English",
@@ -19,6 +22,8 @@ const en = {
     sub: "WhatsApp-ready contracts and invoices, and reminders that actually remind you. Made for creators who work from their phone.",
     cta: "Join the beta on WhatsApp",
     link: "See how a deal flows",
+    signup: "Sign up free",
+    demo: "Try the demo, no sign-up",
     proof: "Free forever · Pay once, never monthly · No laptop needed",
   },
   phone: {
@@ -243,6 +248,9 @@ const hi: Copy = {
     modes: { creator: "Creator", agency: "Agency", brand: "Brand" },
     soon: "Jaldi",
     cta: { creator: "Beta join karo", agency: "Demo book karo", brand: "Early access lo" },
+    signup: "Sign up",
+    demo: "Demo",
+    theme: "Light ya dark mode badlo",
   },
   hero: {
     badge: "Beta jaldi khul raha hai · हिंदी + English",
@@ -251,6 +259,8 @@ const hi: Copy = {
     sub: "WhatsApp pe contract aur invoice, aur reminders jo sach mein yaad dilaate hain. Un creators ke liye jo sab kuch phone se karte hain.",
     cta: "WhatsApp pe beta join karo",
     link: "Dekho deal kaise chalti hai",
+    signup: "Free sign up karo",
+    demo: "Demo dekho, sign up nahi chahiye",
     proof: "Hamesha free · Ek baar pay karo, har mahine nahi · Laptop nahi chahiye",
   },
   phone: {

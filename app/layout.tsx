@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Mukta } from "next/font/google";
+import { Karla, Montserrat, Mukta } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const karla = Karla({
+  variable: "--font-karla",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["500", "700", "800"],
+  weight: ["500", "600", "700", "800"],
 });
 
 // Devanagari fallback for Hindi copy.
@@ -43,7 +45,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fff8ee",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f3ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#080e20" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -56,9 +61,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${bricolage.variable} ${mukta.variable} antialiased`}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      className={`${karla.variable} ${montserrat.variable} ${mukta.variable} antialiased`}
     >
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        {/* Sets data-theme before first paint, from the saved choice or the system setting (no flash). */}
+        <Script id="theme" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem("kolabo-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`}
+        </Script>
+      </body>
     </html>
   );
 }

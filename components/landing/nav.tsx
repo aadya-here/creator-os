@@ -4,6 +4,7 @@ import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react
 import { useState } from "react";
 import type { Mode } from "./copy";
 import { useLang } from "./providers";
+import { ThemeFlip } from "../theme-toggle";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -13,7 +14,8 @@ export function Logo({ className = "" }: { className?: string }) {
   );
 }
 
-export function LangToggle({ dark = false }: { dark?: boolean }) {
+/** `large` gives 44px buttons (app screens); the landing page keeps the compact size. */
+export function LangToggle({ dark = false, large = false }: { dark?: boolean; large?: boolean }) {
   const { lang, setLang } = useLang();
   return (
     <div role="group" aria-label="Language" className={`relative flex rounded-full p-1 text-sm font-semibold ${dark ? "bg-white/10" : "bg-ink/5"}`}>
@@ -22,7 +24,7 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
           key={l}
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`relative z-10 min-h-9 min-w-11 rounded-full px-3 transition-colors ${
+          className={`relative z-10 ${large ? "min-h-11" : "min-h-9"} min-w-11 rounded-full px-3 transition-colors ${
             lang === l ? (dark ? "text-ink" : "text-cream") : dark ? "text-white/70" : "text-ink-soft"
           }`}
         >
@@ -83,7 +85,7 @@ export function ModeToggle({ id, size = "md", scrollOnChange = false }: { id: st
             )}
             {t.nav.modes[md]}
             {md === "brand" && (
-              <span className={`rounded-full px-1.5 py-px text-[9px] leading-tight font-bold uppercase ${active ? "bg-marigold text-ink" : "bg-marigold/30 text-[#8a5a00]"}`}>
+              <span className={`rounded-full px-1.5 py-px text-[9px] leading-tight font-bold uppercase ${active ? "bg-marigold text-on-accent" : "bg-accent-soft text-ink"}`}>
                 {t.nav.soon}
               </span>
             )}
@@ -134,6 +136,9 @@ export function Nav() {
 
         <div className="flex items-center gap-2">
           <div className={past ? "max-md:hidden" : ""}>
+            <ThemeFlip label={t.nav.theme} />
+          </div>
+          <div className={past ? "max-md:hidden" : ""}>
             <LangToggle />
           </div>
           {past && (
@@ -141,6 +146,15 @@ export function Nav() {
               <LangFlip />
             </div>
           )}
+          <a href="/demo" className="hidden min-h-11 items-center px-3 text-sm font-semibold text-ink-soft hover:text-ink lg:flex">
+            {t.nav.demo}
+          </a>
+          <a
+            href="/signup"
+            className={`min-h-11 items-center rounded-full border border-line bg-paper px-4 text-sm font-semibold ${past ? "hidden md:flex" : "flex"}`}
+          >
+            {t.nav.signup}
+          </a>
           <m.a
             href="#join"
             whileTap={{ scale: 0.95 }}
