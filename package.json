@@ -7,19 +7,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test supabase/tests/*.test.mjs lib/**/*.test.ts"
+    "test": "node --import ./scripts/test-alias.mjs --test supabase/tests/*.test.mjs lib/**/*.test.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@react-pdf/renderer": "^4.9.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tensorpass/aiconnect": "0.1.26",
+    "@tensorpass/aiconnect-react": "0.1.26",
     "motion": "^15.0.2",
     "next": "16.2.10",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "^0.0.1",
-    "web-push": "^4.0.0"
+    "web-push": "^4.0.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

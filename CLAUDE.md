@@ -28,3 +28,4 @@ until then `PAYWALL_ENFORCED` stays off. Business v1 = demo + "we'll call you". 
 Agency roster features (PRD §7) are still to come; keep `billed_by` and `deal_access`.
 Signed-out demo at `/demo` (sample data in `lib/demo/`): screens call server actions through `useActions()`
 (`components/app/actions.tsx`) so the demo can swap in stubs; a new action goes in `realActions` too.
+The creator demo's "Ask AI" is AI Connect (visitor's own AI account) over read-only MCP tools at `/api/mcp/demo`.

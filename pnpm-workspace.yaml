@@ -4,3 +4,7 @@ allowBuilds:
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+minimumReleaseAgeExclude:
+  - '@tensorpass/aiconnect-design@0.1.26'
+  - '@tensorpass/aiconnect-react@0.1.26'
+  - '@tensorpass/aiconnect@0.1.26'

@@ -402,6 +402,14 @@ const en = {
       business: { title: "Business", sub: "Campaigns, creator drafts and invoices to pay" },
     },
     open: "Open demo",
+    assistant: {
+      open: "Ask AI",
+      title: "Ask about Riya's deals",
+      intro: "Who owes you, what's due, tax for the year.",
+      placeholder: "Ask about deals, money or dates",
+      suggestions: ["Who owes me money right now?", "What's due in the next 7 days?", "Which brands pay late?", "GST and TDS this financial year?"],
+      tools: { list_deals: "Reading deals", money_summary: "Adding up money", unpaid_invoices: "Checking invoices", brand_pay_speed: "Checking how brands pay", tax_summary: "Totalling tax", schedule: "Reading the calendar" },
+    },
   },
   team: {
     nav: { roster: "Roster", pipeline: "Pipeline", payouts: "Payouts", overview: "Overview", campaigns: "Campaigns", creators: "Creators", invoices: "Invoices" },
@@ -897,6 +905,14 @@ const hi: AppCopy = {
       business: { title: "Business", sub: "Campaigns, creator drafts aur pay karne wale invoice" },
     },
     open: "Demo kholo",
+    assistant: {
+      open: "AI se pucho",
+      title: "Riya ki deals ke baare mein pucho",
+      intro: "Kisne paisa nahi diya, kya due hai, saal ka tax.",
+      placeholder: "Deals, paisa ya dates ke baare mein pucho",
+      suggestions: ["Abhi kisne paisa nahi diya?", "Agle 7 din mein kya due hai?", "Kaunse brands late pay karte hain?", "Is financial year ka GST aur TDS?"],
+      tools: { list_deals: "Deals padh rahe hain", money_summary: "Paisa jod rahe hain", unpaid_invoices: "Invoice dekh rahe hain", brand_pay_speed: "Brands ka payment dekh rahe hain", tax_summary: "Tax jod rahe hain", schedule: "Calendar dekh rahe hain" },
+    },
   },
   team: {
     nav: { roster: "Roster", pipeline: "Pipeline", payouts: "Payouts", overview: "Overview", campaigns: "Campaigns", creators: "Creators", invoices: "Invoices" },

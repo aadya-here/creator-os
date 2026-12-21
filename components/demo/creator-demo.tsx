@@ -4,6 +4,7 @@ import type { Actions } from "../app/actions";
 import { AppShell } from "../app/shell";
 import { Providers } from "../landing/providers";
 import { payable, plan } from "@/lib/demo/creator";
+import { DemoAssistant } from "./assistant";
 import { DemoFrame } from "./demo-frame";
 
 export const CREATOR_BASE = "/demo/creator";
@@ -24,6 +25,7 @@ export function CreatorDemo({ unread, children }: { unread: number; children: Re
           {children}
         </AppShell>
       </DemoFrame>
+      <DemoAssistant />
     </Providers>
   );
 }

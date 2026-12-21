@@ -1,0 +1,29 @@
+/* AI Connect's chat in Kolabo's colours; our variables already switch for dark mode. */
+:root:root {
+  --aic-ink: var(--ink);
+  --aic-muted: var(--muted);
+  --aic-surface: var(--surface);
+  --aic-ground: var(--bg);
+  --aic-border: var(--line);
+  --aic-accent: var(--primary);
+  --aic-accent-ink: var(--on-primary);
+  --aic-chip: var(--surface);
+  --aic-chip-ink: var(--ink);
+  --aic-cyan: var(--accent);
+  --aic-cyan-soft: var(--accent);
+  --aic-cyan-faint: var(--accent-soft);
+  --aic-halo: var(--accent-soft);
+  --aic-focus: var(--due);
+  --aic-danger: var(--late);
+  --aic-layer: 45; /* over the tab bar and demo banner, under sheets */
+}
+/* tablets: above the tab bar and the Ask AI button (phones under 641px get the library's full-screen chat) */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .aic-popup {
+    right: 12px;
+    left: 12px;
+    bottom: calc(env(safe-area-inset-bottom) + 8.5rem);
+    width: auto;
+    height: min(var(--aic-popup-height), calc(100dvh - 12.5rem));
+  }
+}

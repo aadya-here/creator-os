@@ -249,3 +249,9 @@ None. All answered 18 Dec (D11–D16).
 - The landing nav's language switch stays 36px tall (D4); every app screen uses the 44px version.
 - The landing's WhatsApp mock buttons keep WhatsApp's own green with white text (under AA). They imitate WhatsApp's UI, so the colour was left alone.
 - Pay-speed rules: "pays fast" = 20 days or less on average; "pays late" = an overdue invoice now, or over 45 days on average (`lib/app/pay-speed.ts`). Tune if needed.
+
+## 11. "Ask AI" in the creator demo (AI Connect, 21 Dec)
+- `/demo/creator` has an "Ask AI" button (bottom left on phones, bottom right on desktop) that opens the AI Connect chat (`@tensorpass/aiconnect-react`). It answers on the visitor's own AI account (AI Wallet extension, or OpenRouter sign-in); Kolabo pays nothing per answer and holds no model key.
+- The chat reads sample data only, through read-only MCP tools at `/api/mcp/demo` (`lib/demo/assistant.ts`): deals, money, unpaid invoices, brand pay speed, tax per FY, schedule. No session, no database.
+- To do before launch: get the public site key (`npx @tensorpass/aiconnect site-key <domain>`, needs a TensorPass sign-in) and set `NEXT_PUBLIC_TENSORPASS_SITE_KEY` in Vercel. Without it the chat still works for AI Wallet and OpenRouter users, but visitors get no free answers and the console shows a warning.
+- Not done: the signed-in app has no assistant (it would need tools scoped to the viewer through RLS), and the chat UI is English only (AI Connect has no Hindi locale; our title, prompts and suggestions are translated).
